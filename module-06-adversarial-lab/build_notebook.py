@@ -67,7 +67,6 @@ from sklearn.metrics import accuracy_score, f1_score, classification_report
 SEED = 42
 np.random.seed(SEED)
 torch.manual_seed(SEED)
-torch.set_num_threads(max(1, torch.get_num_threads()))
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 FIG_DIR = Path("figures"); FIG_DIR.mkdir(exist_ok=True)
 sns.set_theme(style="whitegrid", context="notebook")
@@ -85,8 +84,12 @@ CICIDS-2017 (Sharafaldin et al., 2018) is five days of real network traffic from
 Cybersecurity, turned into 2.8 million labelled flows with about 80 features each (duration, packet counts, bytes,
 inter-arrival times, TCP flags, header lengths, window sizes). The official download at
 [unb.ca/cic/datasets/ids-2017.html](https://www.unb.ca/cic/datasets/ids-2017.html) now sits behind a registration form,
-so the notebook loads an unchanged public mirror of the official *MachineLearningCVE* CSV files from Kaggle
-(`chethuhn/network-intrusion-dataset`, the same eight `*.pcap_ISCX.csv` files) with `kagglehub`, which needs no login.
+so the notebook loads a public Kaggle mirror of the eight official *MachineLearningCVE* CSV files
+(`chethuhn/network-intrusion-dataset`, same file names and the same 2,830,743 flows) with `kagglehub`, which needs no
+login.
+
+**Protocols.** These CSV files have no *Protocol* column, so protocol enters the model indirectly: through the
+destination port (the service), the TCP flag counts (FIN, SYN, RST, PSH, ACK, URG) and the header lengths.
 """)
 
 code(r'''
@@ -99,6 +102,8 @@ print(len(files), "files:", [Path(f).name for f in files])
 t0 = time.time()
 raw = pd.concat([pd.read_csv(f, low_memory=False) for f in files], ignore_index=True)
 raw.columns = raw.columns.str.strip()
+num_cols = raw.columns.drop("Label")
+raw[num_cols] = raw[num_cols].astype("float32")      # halves memory on Colab
 raw["Label"] = raw["Label"].astype(str).map(lambda s: re.sub(r"[^\x20-\x7E]+", "-", s).strip())
 print(f"{len(raw):,} flows × {raw.shape[1]} columns loaded in {time.time() - t0:.0f}s")
 raw["Label"].value_counts().to_frame("flows")
@@ -131,6 +136,7 @@ parts = [g.sample(min(len(g), CAP_BENIGN if lab == "BENIGN" else CAP_ATTACK), ra
          for lab, g in df.groupby("Label")]
 data = pd.concat(parts).sample(frac=1, random_state=SEED).reset_index(drop=True)
 del raw, df, parts
+import gc; gc.collect()
 
 CLASSES = ["BENIGN"] + sorted(c for c in data["Label"].unique() if c != "BENIGN")
 BENIGN = 0
@@ -161,7 +167,8 @@ def slog(x):
 scaler = MinMaxScaler().fit(slog(X_tr_raw))
 X_tr = np.clip(scaler.transform(slog(X_tr_raw)), 0, 1).astype("float32")
 X_te = np.clip(scaler.transform(slog(X_te_raw)), 0, 1).astype("float32")
-Xtr_t, ytr_t = torch.tensor(X_tr), torch.tensor(y_tr)
+Xtr_tensor, ytr_t = torch.tensor(X_tr), torch.tensor(y_tr)
+Xtr_t = Xtr_tensor
 Xte_t, yte_t = torch.tensor(X_te), torch.tensor(y_te)
 print("Scaled feature range:", X_tr.min(), "to", X_tr.max(), "| features:", X_tr.shape[1])
 ''')
@@ -207,9 +214,10 @@ def fgsm(model, x, y, eps, targeted=False, target=BENIGN):
     return (x + step).clamp(0, 1).detach().cpu()
 
 
-def train_mlp(hidden=(128, 64), epochs=20, adv_eps=None, seed=SEED, lr=1e-3, bs=512):
+def train_mlp(hidden=(128, 64), epochs=20, adv_eps=None, seed=SEED, lr=1e-3, bs=512, X_train=None):
     """Train an MLP. With adv_eps, each batch is half clean and half FGSM examples crafted on the current model
-    (untargeted for every flow, plus targeted-to-BENIGN for attack flows)."""
+    (targeted-to-BENIGN for attack flows, untargeted for benign flows)."""
+    Xtr_t = Xtr_tensor if X_train is None else X_train
     torch.manual_seed(seed)
     model = MLP(X_tr.shape[1], len(CLASSES), hidden).to(DEVICE)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
@@ -356,6 +364,10 @@ vuln
 ''', tag="fig_vuln")
 
 md(r"""
+Two cautions when reading the heatmap: Heartbleed, SQL injection and Infiltration have only a handful of detected test
+flows, so their 100% figures are anecdotal; and a few types are hidden slightly *less* often at ε = 0.3 than at ε = 0.1,
+because one large FGSM step can overshoot past the BENIGN region into another class.
+
 ### 2.2 Targeted versus untargeted attacks
 
 An untargeted attack only needs *some* wrong label, and often just turns one attack type into another (still an alert).
@@ -379,7 +391,9 @@ md(r"""
 
 Adversarial flows are crafted on the baseline MLP (white-box) and then given, unchanged, to models the attacker never
 saw: a deeper and wider MLP trained with a different seed, a logistic-regression network, and a random forest (no
-gradients at all). If they still evade, an attacker only needs a *substitute* model, not access to the real IDS.
+gradients at all). If they still evade, an attacker only needs a *substitute* model, not access to the real IDS. (A random forest decides
+with hard thresholds on single features, so a small push that crosses one threshold can flip a whole branch; that is one
+plausible reason it can be even easier to fool than the network the examples were crafted on.)
 """)
 
 code(r'''
@@ -429,7 +443,9 @@ bounds = me.groupby("type")["min_eps"].agg(
 bounds["detected flows"] = me.groupby("type").size()
 bounds = bounds.sort_values("median")
 ranked = bounds[bounds["detected flows"] >= 100]
-most, least = ranked.index[0], ranked.index[-1]
+tie = lambda v: ", ".join(ranked.index[np.isclose(ranked["median"], v)])
+most, least = tie(ranked["median"].min()), tie(ranked["median"].max())
+most_eps, least_eps = float(ranked["median"].min()), float(ranked["median"].max())
 overall_median_eps = float(np.nanmedian(min_eps))
 fooled_any = float(np.isfinite(min_eps).mean())
 
@@ -453,13 +469,17 @@ md(r"""
 
 code(r'''
 tr = transfer["evasion ε=0.1"]
+f1s = pd.Series(f1_score(y_te, pred_clean, average=None, labels=range(len(CLASSES))), index=CLASSES)
+weak = f1s.drop(["Heartbleed", "Infiltration", "Web Attack - Sql Injection"], errors="ignore").idxmin()
+weak_flagged = float((pred_clean[y_te == cls_idx[weak]] != BENIGN).mean())
 assessment = f"""
 | Finding | Evidence (baseline MLP) |
 |---|---|
-| Clean performance is high | accuracy {base_acc:.1%}, macro-F1 {base_f1:.3f}, {base_det:.1%} of attack flows detected |
+| Clean performance is high overall | accuracy {base_acc:.1%}, macro-F1 {base_f1:.3f}, {base_det:.1%} of attack flows detected |
+| Weakest class on clean traffic | {weak} (F1 {f1s[weak]:.2f}), mostly confused with another attack type; {weak_flagged:.0%} of its flows are still flagged as *some* attack |
 | A small targeted step hides most detected attacks | evasion {fgsm_table.loc[(0.01, 'targeted → BENIGN'), 'evasion (→ BENIGN)']:.1%} at ε=0.01, {fgsm_table.loc[(0.1, 'targeted → BENIGN'), 'evasion (→ BENIGN)']:.1%} at ε=0.1, {fgsm_table.loc[(0.3, 'targeted → BENIGN'), 'evasion (→ BENIGN)']:.1%} at ε=0.3 |
 | Untargeted attacks cause errors but fewer evasions | ε=0.1: {fgsm_table.loc[(0.1, 'untargeted'), 'any misclassification']:.1%} misclassified, only {fgsm_table.loc[(0.1, 'untargeted'), 'evasion (→ BENIGN)']:.1%} hidden as BENIGN |
-| Most / least vulnerable attack type (median minimum ε, types with ≥ 100 flows) | {most} (ε = {bounds.loc[most, 'median']:.3f}) / {least} (ε = {bounds.loc[least, 'median']:.3f}) |
+| Most / least vulnerable attack type (median minimum ε, types with ≥ 100 flows) | {most} (ε = {most_eps:.3f}) / {least} (ε = {least_eps:.3f}) |
 | Minimum ε | median {overall_median_eps:.3f} of a feature's range; {fooled_any:.1%} of detected flows hidden within ε ≤ 0.5 |
 | Transferability (ε=0.1, crafted on baseline) | deeper MLP {tr['Deeper MLP']:.1%}, logistic regression {tr['Logistic regression']:.1%}, random forest {tr['Random forest']:.1%} |
 """
@@ -501,7 +521,7 @@ Three **diverse and individually hardened** members vote on every flow:
 
 A flow's label is the majority vote; if all three disagree, member 1 decides. For comparison, the evaluation also
 includes an *unhardened* ensemble (member 1 voting with the ordinary random forest and deeper MLP from Step 2), to test
-whether diversity alone gives robustness.
+whether diversity alone gives robustness when most members are not hardened.
 """)
 
 code(r'''
@@ -560,10 +580,7 @@ LEVELS = 8
 squeeze = lambda X: torch.round(X * (LEVELS - 1)) / (LEVELS - 1)
 
 # a model trained on squeezed inputs (so preprocessing does not cost accuracy)
-_Xtr_backup = Xtr_t
-Xtr_t = squeeze(_Xtr_backup)
-sq_model = train_mlp(seed=21)
-Xtr_t = _Xtr_backup
+sq_model = train_mlp(seed=21, X_train=squeeze(Xtr_tensor))
 
 
 class Masked(nn.Module):
@@ -591,8 +608,11 @@ md(r"""
 
 Every defense faces **fresh** FGSM attacks at ε = 0.01, 0.1 and 0.3. Wherever the defense has gradients, the attack is
 white-box against that defense itself (the strongest case). The random forest and the ensemble have no end-to-end
-gradient, so they are attacked with transfer examples crafted on the baseline MLP. The ensemble is scored against the **worst of three** sources — FGSM crafted on the baseline
-MLP, on adversarially trained member 1 and on member 2 — so its number is a worst case, not a lucky one. Metrics: clean accuracy and false-alarm rate (the cost of the defense) and evasion rate on attack flows
+gradient, so they are attacked with transfer examples crafted on the baseline MLP. The ensembles face FGSM from **three sources** — the baseline MLP and two of their members — and a flow
+counts as hidden if **any** source's version gets through (an attacker would simply use whichever works). This is still
+not a fully adaptive attack on the vote, and the hardened forest was trained on FGSM flows from two of these sources, so
+the ensemble numbers are optimistic. All defenses are tested with single-step FGSM at the ε values used in training;
+multi-step attacks (PGD) and other ε values are not tested here. Metrics: clean accuracy and false-alarm rate (the cost of the defense) and evasion rate on attack flows
 each model detected before the attack (the benefit).
 """)
 
@@ -607,7 +627,8 @@ def evaluate(name, clf, craft, note):
     for eps in EPSILONS:
         crafted = craft(Xs, ys, eps)
         crafted = crafted if isinstance(crafted, list) else [crafted]
-        r[f"evasion ε={eps}"] = max((clf(xa) == BENIGN).mean() for xa in crafted)
+        hidden = np.logical_or.reduce([clf(xa) == BENIGN for xa in crafted])   # any source gets through
+        r[f"evasion ε={eps}"] = hidden.mean()
     r["attack crafted on"] = note
     return r
 
@@ -618,9 +639,9 @@ DEFENSES = [
     ("Adversarial training", lambda X: predict(adv, X), lambda X, y, e: fgsm(adv, X, y, e, True), "itself"),
     ("Random forest", lambda X: rf.predict(np.asarray(X)), lambda X, y, e: fgsm(base, X, y, e, True), "baseline MLP (transfer)"),
     ("Ensemble vote, unhardened (adv-MLP + RF + deep MLP)", ensemble_unhardened,
-     lambda X, y, e: [fgsm(m, X, y, e, True) for m in (base, adv, mlp_b)], "worst of baseline / adv-MLP / deep MLP"),
+     lambda X, y, e: [fgsm(m, X, y, e, True) for m in (base, adv, mlp_b)], "any of baseline / adv-MLP / deep MLP"),
     ("Ensemble vote (2 adv-MLPs + adv-RF)", ensemble_predict,
-     lambda X, y, e: [fgsm(m, X, y, e, True) for m in (base, adv, adv_b)], "worst of baseline / member 1 / member 2"),
+     lambda X, y, e: [fgsm(m, X, y, e, True) for m in (base, adv, adv_b)], "any of baseline / member 1 / member 2"),
     ("Input preprocessing (squeezing)", pred_sq, lambda X, y, e: fgsm(base, X, y, e, True), "baseline MLP (transfer)"),
     ("Gradient masking, naive FGSM", pred_sq, lambda X, y, e: fgsm(masked, X, y, e, True), "itself, masked gradient"),
     ("Gradient masking, BPDA FGSM", pred_sq, lambda X, y, e: fgsm(bpda, X, y, e, True), "itself, BPDA gradient"),
@@ -657,14 +678,18 @@ D = defense_table
 b, a, e = D.loc["No defense (baseline MLP)"], D.loc["Adversarial training"], D.loc["Ensemble vote (2 adv-MLPs + adv-RF)"]
 sq = D.loc["Input preprocessing (squeezing)"]
 u = D.loc["Ensemble vote, unhardened (adv-MLP + RF + deep MLP)"]
+
+
+def cmp(x, y, tol=0.02):
+    """Plain-English comparison of two evasion rates (lower is better)."""
+    return "close to" if abs(x - y) <= tol else ("better than" if x < y else "weaker than")
 gm_n, gm_b = D.loc["Gradient masking, naive FGSM"], D.loc["Gradient masking, BPDA FGSM"]
-best_eps01 = D.drop(index="Gradient masking, naive FGSM")["evasion ε=0.1"].idxmin()
 
 report = f"""
 **Attack.** The baseline IDS is accurate on clean traffic ({base_acc:.1%}) but fragile: a targeted FGSM step of ε = 0.1
 hides {b['evasion ε=0.1']:.1%} of the attacks it had detected, and the median flow needs only ε = {overall_median_eps:.3f}.
-{most} is the easiest attack type to disguise (median ε = {bounds.loc[most, 'median']:.3f}) and {least} the hardest
-(ε = {bounds.loc[least, 'median']:.3f}). Untargeted FGSM hides fewer flows ({fgsm_table.loc[(0.1, 'untargeted'), 'evasion (→ BENIGN)']:.1%} at
+The easiest attack type(s) to disguise: {most} (median ε = {most_eps:.3f}); the hardest: {least}
+(ε = {least_eps:.3f}). Untargeted FGSM hides fewer flows ({fgsm_table.loc[(0.1, 'untargeted'), 'evasion (→ BENIGN)']:.1%} at
 ε = 0.1) because {untargeted_to_other_attack:.0%} of its errors only turn one attack label into another, which still raises
 an alert; an attacker who wants to stay hidden uses the targeted version.
 
@@ -674,12 +699,13 @@ an alert; an attacker who wants to stay hidden uses the targeted version.
 **Defenses.** Adversarial training cuts white-box evasion at ε = 0.1 from {b['evasion ε=0.1']:.1%} to
 {a['evasion ε=0.1']:.1%} (ε = 0.3: {b['evasion ε=0.3']:.1%} → {a['evasion ε=0.3']:.1%}) for a clean-accuracy cost of
 {100 * (b['clean accuracy'] - a['clean accuracy']):.1f} percentage points (false alarms {b['false-alarm rate']:.1%} →
-{a['false-alarm rate']:.1%}). The hardened ensemble keeps worst-case evasion at {e['evasion ε=0.1']:.1%} (ε = 0.1) and
-{e['evasion ε=0.3']:.1%} (ε = 0.3) and recovers part of the lost accuracy ({e['clean accuracy']:.1%} clean,
-{e['false-alarm rate']:.1%} false alarms). An ensemble of *unhardened* diverse models is not robust
-({u['evasion ε=0.1']:.1%} at ε = 0.1): diversity helps only when every member is hardened. Feature squeezing alone barely helps ({sq['evasion ε=0.1']:.1%} at ε = 0.1). Gradient masking looks perfect
+{a['false-alarm rate']:.1%}). Counting a flow as hidden if any of three FGSM sources hides it, the hardened ensemble's evasion is
+{e['evasion ε=0.1']:.1%} at ε = 0.1 and {e['evasion ε=0.3']:.1%} at ε = 0.3, {cmp(e['evasion ε=0.1'], a['evasion ε=0.1'])} adversarial
+training alone at ε = 0.1 ({a['evasion ε=0.1']:.1%}) and {cmp(e['evasion ε=0.3'], a['evasion ε=0.3'])} it at ε = 0.3
+({a['evasion ε=0.3']:.1%}), while recovering part of the lost accuracy ({e['clean accuracy']:.1%} clean, {e['false-alarm rate']:.1%} false alarms). An ensemble in which most members are
+*not* hardened is not robust ({u['evasion ε=0.1']:.1%} at ε = 0.1). Feature squeezing alone barely helps ({sq['evasion ε=0.1']:.1%} at ε = 0.1). Gradient masking looks perfect
 against naive FGSM ({gm_n['evasion ε=0.1']:.1%}) but BPDA brings evasion back to {gm_b['evasion ε=0.1']:.1%}: it hides
-the gradient, not the weakness. Lowest evasion at ε = 0.1: **{best_eps01}**.
+the gradient, not the weakness.
 """
 display(Markdown(report))
 ''')
@@ -687,8 +713,9 @@ display(Markdown(report))
 md(r"""
 ### Deployment recommendations for a production IDS
 
-1. **Deploy the adversarially trained model inside a diverse ensemble.** Adversarial training gives the measurable gain;
-   tree models and differently built networks make one gradient less useful to an attacker.
+1. **Deploy adversarially trained models inside an ensemble whose members are all hardened.** Adversarial training gives
+   the measurable gain. Diversity alone does not: a plain random forest was fooled by transferred examples as easily as
+   the network, and helped only once it was trained on adversarial flows.
 2. **Never rely on gradient masking or secrecy.** Evaluate every defense with adaptive attacks (BPDA, transfer from
    substitute models, multi-step PGD) before trusting it.
 3. **Constrain the input space.** Validate that flow statistics are physically consistent (packet counts, sizes and rates
@@ -727,11 +754,11 @@ summary = {
     "acc_under_attack": {str(k): round(v, 4) for k, v in acc_under_attack.items()},
     "vuln_eps01": {k: round(float(v), 4) for k, v in vuln["ε=0.1"].items()},
     "most_vulnerable": most, "least_vulnerable": least,
-    "most_median_eps": float(bounds.loc[most, "median"]), "least_median_eps": float(bounds.loc[least, "median"]),
     "untargeted_to_other_attack": round(untargeted_to_other_attack, 4),
     "median_min_eps": round(overall_median_eps, 4), "fooled_within_05": round(fooled_any, 4),
     "transfer": tab(transfer), "defenses": tab(defense_table.drop(columns=["attack crafted on"])),
-    "best_defense_eps01": best_eps01,
+    "most_median_eps_val": most_eps, "least_median_eps_val": least_eps,
+    "weakest_class": weak, "weakest_f1": round(float(f1s[weak]), 4), "weakest_flagged": round(weak_flagged, 4),
 }
 print(json.dumps(summary, indent=1, ensure_ascii=False))
 ''', tag="summary")

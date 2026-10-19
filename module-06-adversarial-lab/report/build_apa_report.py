@@ -66,9 +66,10 @@ NODEF, ADV = D["No defense (baseline MLP)"], D["Adversarial training"]
 ENS, ENS_U = D["Ensemble vote (2 adv-MLPs + adv-RF)"], D["Ensemble vote, unhardened (adv-MLP + RF + deep MLP)"]
 SQZ, GMN, GMB = D["Input preprocessing (squeezing)"], D["Gradient masking, naive FGSM"], D["Gradient masking, BPDA FGSM"]
 RF = D["Random forest"]
-best = min((k for k in D if k != "Gradient masking, naive FGSM"), key=lambda k: D[k]["evasion ε=0.1"])
-BEST_TEXT = ("the hardened ensemble had the lowest worst-case evasion at ε = 0.1" if best.startswith("Ensemble vote (2")
-             else f"{best.lower()} had the lowest evasion at ε = 0.1")
+cmp = lambda x, y, tol=0.02: "close to" if abs(x - y) <= tol else ("better than" if x < y else "weaker than")
+MOST, LEAST = S["most_vulnerable"], S["least_vulnerable"]
+MOST_VERB = "were the most fragile types" if "," in MOST else "was the most fragile type"
+LEAST_VERB = "were the most resistant" if "," in LEAST else "the most resistant"
 
 
 def md_inline(text: str) -> str:
@@ -108,23 +109,23 @@ def table(num, title, head, rows, note):
 
 # ---- BODY ---------------------------------------------------------------------------------------
 INTRO = f"""
-An intrusion detection system (IDS) built on machine learning can be attacked through its own inputs. This lab trained a neural-network IDS on real network flows, attacked it with the Fast Gradient Sign Method (FGSM; Goodfellow et al., 2015), measured where it breaks, and compared defenses for a production deployment.
+An intrusion detection system (IDS) built on machine learning can be attacked through its own inputs. This lab trained a neural-network IDS on real network flows, attacked it with the Fast Gradient Sign Method (FGSM; Goodfellow et al., 2015), and compared defenses.
 """
 
 METHOD = f"""
-CICIDS-2017 (Sharafaldin et al., 2018) contains 2.8 million labelled flows covering benign traffic and 14 attack types. Because the official download now requires registration, the notebook loads an unchanged public mirror of the official CSV files (Chethan H N, 2023). After removing {S['removed_bad']:,} rows with infinite or missing values and {S['removed_dup']:,} duplicates, I drew a sample of {S['n_sample']:,} flows (all rare attacks, at most 6,000 per attack type, 60,000 benign) with {S['n_features']} flow features, log-scaled to [0, 1], and split it 70/30.
+CICIDS-2017 (Sharafaldin et al., 2018) contains 2.8 million labelled flows covering benign traffic and 14 attack types. Because the official download now requires registration, the notebook loads a public mirror of the eight official CSV files (Chethan H N, 2023). The files have no protocol column, so protocol enters through the destination port, TCP flag counts and header lengths. After removing {S['removed_bad']:,} rows with infinite or missing values and {S['removed_dup']:,} duplicates, I drew a sample of {S['n_sample']:,} flows (all rare attacks, at most 6,000 per attack type, 60,000 benign) with {S['n_features']} flow features, log-scaled to [0, 1], and split it 70/30.
 
-A two-layer multilayer perceptron (MLP) classified each flow. FGSM moved every feature by ε (0.01, 0.1 or 0.3 of its range) in the direction of the loss gradient, either untargeted or targeted toward the benign label. Attack success was the share of correctly detected attack flows that became benign. I then tested transfer to other architectures, searched for the minimum ε per flow, and built four defenses: adversarial training (Madry et al., 2018), a majority-vote ensemble, feature squeezing (Xu et al., 2018), and gradient masking, which I re-attacked with backward-pass differentiable approximation (BPDA; Athalye et al., 2018).
+A two-layer multilayer perceptron (MLP) classified each flow. FGSM moved every feature by up to ε (0.01, 0.1 or 0.3 of its range) in the direction of the loss gradient, either untargeted or targeted toward the benign label. Attack success was the share of correctly detected attack flows that became benign. I then tested transfer to other architectures, searched for the minimum ε per flow, and built four defenses: adversarial training (Madry et al., 2018), a majority-vote ensemble, feature squeezing (Xu et al., 2018), and gradient masking, which I re-attacked with backward-pass differentiable approximation (BPDA; Athalye et al., 2018).
 """
 
 RESULTS = f"""
-The baseline was accurate on clean traffic ({pct(B['accuracy'])}, {pct(B['detection'])} of attacks detected) but fragile. Targeted FGSM hid {pct(tgt(0.01))}, {pct(tgt(0.1))} and {pct(tgt(0.3))} of detected attacks at the three ε values (Table 1; Figure 1). Untargeted FGSM hid fewer, {pct(unt(0.1))} at ε = 0.1, because {pct(S['untargeted_to_other_attack'], 0)} of its errors only relabelled one attack as another. The median flow needed ε = {S['median_min_eps']:.3f}. {S['most_vulnerable']} was the most fragile type (median ε = {S['most_median_eps']:.3f}) and {S['least_vulnerable']} the most resistant ({S['least_median_eps']:.3f}; Figure 2). Examples crafted on the baseline transferred: at ε = 0.1 they hid {pct(TR['Random forest']['evasion ε=0.1'])} of attacks from a random forest and {pct(TR['Deeper MLP']['evasion ε=0.1'])} from a deeper MLP.
+The baseline was accurate on clean traffic ({pct(B['accuracy'])} accuracy, macro-F1 {B['macro_f1']:.2f}, {pct(B['detection'])} of attacks detected; {S['weakest_class']} was mostly labelled as another attack) but fragile. Targeted FGSM hid {pct(tgt(0.01))}, {pct(tgt(0.1))} and {pct(tgt(0.3))} of detected attacks at the three ε values (Table 1; Figure 1). Untargeted FGSM hid fewer, {pct(unt(0.1))} at ε = 0.1, because {pct(S['untargeted_to_other_attack'], 0)} of its errors only relabelled one attack as another. The median flow needed ε = {S['median_min_eps']:.3f}. {MOST} {MOST_VERB} (median ε = {S['most_median_eps_val']:.3f}) and {LEAST} {LEAST_VERB} ({S['least_median_eps_val']:.3f}; Figures 2 and 3). Baseline examples transferred; at ε = 0.1 they hid {pct(TR['Random forest']['evasion ε=0.1'])} of attacks from a random forest and {pct(TR['Deeper MLP']['evasion ε=0.1'])} from a deeper MLP.
 
-Adversarial training cut white-box evasion at ε = 0.1 from {pct(NODEF['evasion ε=0.1'])} to {pct(ADV['evasion ε=0.1'])}, but clean accuracy fell to {pct(ADV['clean accuracy'])} and false alarms rose to {pct(ADV['false-alarm rate'])} (Table 2; Figure 3). An ensemble of two adversarially trained MLPs and a forest trained on adversarial flows held worst-case evasion to {pct(ENS['evasion ε=0.1'])} at ε = 0.1 and {pct(ENS['evasion ε=0.3'])} at ε = 0.3, with {pct(ENS['clean accuracy'])} clean accuracy. An unhardened ensemble was not robust ({pct(ENS_U['evasion ε=0.1'])}). Feature squeezing barely helped ({pct(SQZ['evasion ε=0.1'])}). Gradient masking looked perfect against naive FGSM ({pct(GMN['evasion ε=0.1'])}) until BPDA restored evasion to {pct(GMB['evasion ε=0.1'])}.
+Adversarial training cut white-box evasion at ε = 0.1 from {pct(NODEF['evasion ε=0.1'])} to {pct(ADV['evasion ε=0.1'])}, but clean accuracy fell to {pct(ADV['clean accuracy'])}, macro-F1 to {ADV['macro-F1']:.2f}, and false alarms rose to {pct(ADV['false-alarm rate'])} (Table 2; Figure 4). An ensemble of two adversarially trained MLPs and a forest trained on adversarial flows, counting a flow as hidden if any of three FGSM sources hid it, reached {pct(ENS['evasion ε=0.1'])} evasion at ε = 0.1 ({cmp(ENS['evasion ε=0.1'], ADV['evasion ε=0.1'])} adversarial training alone) and {pct(ENS['evasion ε=0.3'])} at ε = 0.3 ({cmp(ENS['evasion ε=0.3'], ADV['evasion ε=0.3'])} it), with {pct(ENS['clean accuracy'])} clean accuracy and {pct(ENS['false-alarm rate'])} false alarms. An ensemble whose majority was not hardened was not robust ({pct(ENS_U['evasion ε=0.1'])}). Feature squeezing barely helped ({pct(SQZ['evasion ε=0.1'])}). Gradient masking looked perfect against naive FGSM ({pct(GMN['evasion ε=0.1'])}) until BPDA restored evasion to {pct(GMB['evasion ε=0.1'])}.
 """
 
 ANALYSIS = f"""
-Overall, {BEST_TEXT}. I recommend deploying adversarially trained models inside an ensemble whose every member is hardened, never trusting gradient masking or model secrecy, validating that flow statistics are physically consistent, routing disagreements between members to analysts, and tracking evasion at fixed ε as a release metric alongside accuracy. Attackers already probe machine-learning detectors for blind spots (Parisi, 2019); because FGSM here could change any feature, including derived statistics, these results are an upper bound on how fragile the IDS is on the wire.
+Adversarial training gave the largest measurable gain; combining hardened models in an ensemble kept most of it while cutting false alarms. The ensemble numbers are optimistic: it faced transferred, single-step attacks, not adaptive ones. I recommend deploying adversarially trained models inside an ensemble whose every member is hardened, never trusting gradient masking or model secrecy, validating that flow statistics are physically consistent, and tracking evasion at fixed ε as a release metric alongside accuracy. Attackers already probe machine-learning detectors for blind spots (Parisi, 2019); because FGSM here could change any feature, including derived statistics, these results are an upper bound on how fragile the IDS is on the wire.
 """
 
 REFLECTION = f"""
@@ -150,10 +151,12 @@ REFERENCES = [
     "https://proceedings.mlr.press/v80/athalye18a.html",
     "Chethan H N. (2023). <i>Network intrusion dataset (CIC-IDS-2017)</i> [Data set]. Kaggle. "
     "https://www.kaggle.com/datasets/chethuhn/network-intrusion-dataset",
-    "Goodfellow, I. J., Shlens, J., &amp; Szegedy, C. (2015). <i>Explaining and harnessing adversarial examples</i> "
-    "(arXiv:1412.6572). arXiv. https://arxiv.org/abs/1412.6572",
-    "Madry, A., Makelov, A., Schmidt, L., Tsipras, D., &amp; Vladu, A. (2018). <i>Towards deep learning models resistant to "
-    "adversarial attacks</i> (arXiv:1706.06083). arXiv. https://arxiv.org/abs/1706.06083",
+    "Goodfellow, I. J., Shlens, J., &amp; Szegedy, C. (2015, May 7–9). <i>Explaining and harnessing adversarial examples</i> "
+    "[Conference paper]. 3rd International Conference on Learning Representations, San Diego, CA, United States. "
+    "https://arxiv.org/abs/1412.6572",
+    "Madry, A., Makelov, A., Schmidt, L., Tsipras, D., &amp; Vladu, A. (2018, April 30–May 3). <i>Towards deep learning models "
+    "resistant to adversarial attacks</i> [Conference paper]. 6th International Conference on Learning Representations, "
+    "Vancouver, BC, Canada. https://arxiv.org/abs/1706.06083",
     "Parisi, A. (2019). <i>Hands-on artificial intelligence for cybersecurity: Implement smart AI systems for preventing cyber "
     "attacks and detecting threats and network anomalies</i>. Packt Publishing.",
     "Sharafaldin, I., Habibi Lashkari, A., &amp; Ghorbani, A. A. (2018). Toward generating a new intrusion detection dataset and "
@@ -218,7 +221,7 @@ def build_html() -> str:
 <h1>Results</h1>
 {paras(RESULTS)}
 
-<h2>Security Evaluation and Deployment Recommendations</h2>
+<h1>Security Evaluation and Deployment Recommendations</h1>
 {paras(ANALYSIS)}
 
 <h1>Reflection</h1>
@@ -241,7 +244,7 @@ def build_html() -> str:
        ["Defense", "Clean accuracy", "False alarms", "Evasion ε = 0.01", "Evasion ε = 0.1", "Evasion ε = 0.3"], TABLE2,
        "Evasion is the share of attack flows each model detected that targeted FGSM hid as benign. Models with gradients were "
        "attacked white-box; the random forest and feature squeezing with transfer examples from the baseline; the ensembles "
-       "with the worst of three source models. MLP = multilayer perceptron; RF = random forest; BPDA = backward-pass "
+       "counting a flow as hidden if FGSM from any of three source models hid it. MLP = multilayer perceptron; RF = random forest; BPDA = backward-pass "
        "differentiable approximation.")}
 </section>
 <section class="float-page">
@@ -249,11 +252,17 @@ def build_html() -> str:
         "Left: detected attack flows hidden as benign. Right: any wrong prediction. Grey bars are untargeted, red bars targeted FGSM.")}
 </section>
 <section class="float-page">
-{figure(2, "Vulnerability by Attack Type", FIGS["fig_vuln"],
-        "Share of detected flows of each attack type that targeted FGSM hid as benign at each ε.")}
+{figure(2, "Minimum Perturbation Needed to Hide a Detected Attack", FIGS["fig_mineps"],
+        "Cumulative share of detected flows hidden as benign as ε grows, for the six attack types with the smallest median ε. "
+        "The dashed line marks ε = 0.1.")}
 </section>
 <section class="float-page">
-{figure(3, "Defense Effectiveness and Accuracy Trade-Off", FIGS["fig_defense"],
+{figure(3, "Vulnerability by Attack Type", FIGS["fig_vuln"],
+        "Share of detected flows of each attack type that targeted FGSM hid as benign at each ε. Heartbleed, SQL injection and "
+        "infiltration have fewer than 11 detected test flows each.")}
+</section>
+<section class="float-page">
+{figure(4, "Defense Effectiveness and Accuracy Trade-Off", FIGS["fig_defense"],
         "Left: evasion under fresh FGSM for each defense (lower is better). Right: clean accuracy against evasion at ε = 0.1; "
         "the naive gradient-masking point is omitted because it is defeated by BPDA.")}
 </section>
