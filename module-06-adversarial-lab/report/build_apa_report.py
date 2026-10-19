@@ -68,8 +68,8 @@ SQZ, GMN, GMB = D["Input preprocessing (squeezing)"], D["Gradient masking, naive
 RF = D["Random forest"]
 cmp = lambda x, y, tol=0.02: "close to" if abs(x - y) <= tol else ("better than" if x < y else "weaker than")
 MOST, LEAST = S["most_vulnerable"], S["least_vulnerable"]
-MOST_VERB = "were the most fragile types" if "," in MOST else "was the most fragile type"
-LEAST_VERB = "were the most resistant" if "," in LEAST else "the most resistant"
+MOST_VERB = "were the most fragile types" if " and " in MOST else "was the most fragile type"
+LEAST_VERB = "were the most resistant" if " and " in LEAST else "the most resistant"
 
 
 def md_inline(text: str) -> str:
@@ -121,7 +121,7 @@ A two-layer multilayer perceptron (MLP) classified each flow. FGSM moved every f
 RESULTS = f"""
 The baseline was accurate on clean traffic ({pct(B['accuracy'])} accuracy, macro-F1 {B['macro_f1']:.2f}, {pct(B['detection'])} of attacks detected; {S['weakest_class']} was mostly labelled as another attack) but fragile. Targeted FGSM hid {pct(tgt(0.01))}, {pct(tgt(0.1))} and {pct(tgt(0.3))} of detected attacks at the three ε values (Table 1; Figure 1). Untargeted FGSM hid fewer, {pct(unt(0.1))} at ε = 0.1, because {pct(S['untargeted_to_other_attack'], 0)} of its errors only relabelled one attack as another. The median flow needed ε = {S['median_min_eps']:.3f}. {MOST} {MOST_VERB} (median ε = {S['most_median_eps_val']:.3f}) and {LEAST} {LEAST_VERB} ({S['least_median_eps_val']:.3f}; Figures 2 and 3). Baseline examples transferred; at ε = 0.1 they hid {pct(TR['Random forest']['evasion ε=0.1'])} of attacks from a random forest and {pct(TR['Deeper MLP']['evasion ε=0.1'])} from a deeper MLP.
 
-Adversarial training cut white-box evasion at ε = 0.1 from {pct(NODEF['evasion ε=0.1'])} to {pct(ADV['evasion ε=0.1'])}, but clean accuracy fell to {pct(ADV['clean accuracy'])}, macro-F1 to {ADV['macro-F1']:.2f}, and false alarms rose to {pct(ADV['false-alarm rate'])} (Table 2; Figure 4). An ensemble of two adversarially trained MLPs and a forest trained on adversarial flows, counting a flow as hidden if any of three FGSM sources hid it, reached {pct(ENS['evasion ε=0.1'])} evasion at ε = 0.1 ({cmp(ENS['evasion ε=0.1'], ADV['evasion ε=0.1'])} adversarial training alone) and {pct(ENS['evasion ε=0.3'])} at ε = 0.3 ({cmp(ENS['evasion ε=0.3'], ADV['evasion ε=0.3'])} it), with {pct(ENS['clean accuracy'])} clean accuracy and {pct(ENS['false-alarm rate'])} false alarms. An ensemble whose majority was not hardened was not robust ({pct(ENS_U['evasion ε=0.1'])}). Feature squeezing barely helped ({pct(SQZ['evasion ε=0.1'])}). Gradient masking looked perfect against naive FGSM ({pct(GMN['evasion ε=0.1'])}) until BPDA restored evasion to {pct(GMB['evasion ε=0.1'])}.
+Adversarial training cut white-box evasion at ε = 0.1 from {pct(NODEF['evasion ε=0.1'])} to {pct(ADV['evasion ε=0.1'])}, but clean accuracy fell to {pct(ADV['clean accuracy'])}, macro-F1 to {ADV['macro-F1']:.2f}, and false alarms rose to {pct(ADV['false-alarm rate'])} (Table 2; Figure 4). An ensemble of two adversarially trained MLPs and a forest trained on adversarial flows, counting a flow as hidden if any of three FGSM sources hid it, reached {pct(ENS['evasion ε=0.1'])} evasion at ε = 0.1 ({cmp(ENS['evasion ε=0.1'], ADV['evasion ε=0.1'])} adversarial training alone) and {pct(ENS['evasion ε=0.3'])} at ε = 0.3 ({cmp(ENS['evasion ε=0.3'], ADV['evasion ε=0.3'])} it), with {pct(ENS['clean accuracy'])} clean accuracy and {pct(ENS['false-alarm rate'])} false alarms. An ensemble whose majority was not hardened was not robust ({pct(ENS_U['evasion ε=0.1'])}). Feature squeezing {'did not help' if SQZ['evasion ε=0.1'] >= NODEF['evasion ε=0.1'] - 0.02 else 'helped only a little'} ({pct(SQZ['evasion ε=0.1'])}). Gradient masking looked perfect against naive FGSM ({pct(GMN['evasion ε=0.1'])}) until BPDA restored evasion to {pct(GMB['evasion ε=0.1'])}.
 """
 
 ANALYSIS = f"""

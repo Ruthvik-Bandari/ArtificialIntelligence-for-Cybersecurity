@@ -443,7 +443,7 @@ bounds = me.groupby("type")["min_eps"].agg(
 bounds["detected flows"] = me.groupby("type").size()
 bounds = bounds.sort_values("median")
 ranked = bounds[bounds["detected flows"] >= 100]
-tie = lambda v: ", ".join(ranked.index[np.isclose(ranked["median"], v)])
+tie = lambda v: " and ".join(ranked.index[np.isclose(ranked["median"], v)])
 most, least = tie(ranked["median"].min()), tie(ranked["median"].max())
 most_eps, least_eps = float(ranked["median"].min()), float(ranked["median"].max())
 overall_median_eps = float(np.nanmedian(min_eps))
@@ -607,8 +607,7 @@ md(r"""
 ### 3.4 Robustness evaluation against new FGSM attacks
 
 Every defense faces **fresh** FGSM attacks at ε = 0.01, 0.1 and 0.3. Wherever the defense has gradients, the attack is
-white-box against that defense itself (the strongest case). The random forest and the ensemble have no end-to-end
-gradient, so they are attacked with transfer examples crafted on the baseline MLP. The ensembles face FGSM from **three sources** — the baseline MLP and two of their members — and a flow
+white-box against that defense itself (the strongest case). The random forest and feature squeezing are attacked with transfer examples crafted on the baseline MLP. The ensembles face FGSM from **three sources** — the baseline MLP and two of their members — and a flow
 counts as hidden if **any** source's version gets through (an attacker would simply use whichever works). This is still
 not a fully adaptive attack on the vote, and the hardened forest was trained on FGSM flows from two of these sources, so
 the ensemble numbers are optimistic. All defenses are tested with single-step FGSM at the ε values used in training;
@@ -678,6 +677,7 @@ D = defense_table
 b, a, e = D.loc["No defense (baseline MLP)"], D.loc["Adversarial training"], D.loc["Ensemble vote (2 adv-MLPs + adv-RF)"]
 sq = D.loc["Input preprocessing (squeezing)"]
 u = D.loc["Ensemble vote, unhardened (adv-MLP + RF + deep MLP)"]
+sq_word = "did not help" if sq["evasion ε=0.1"] >= b["evasion ε=0.1"] - 0.02 else "helped only a little"
 
 
 def cmp(x, y, tol=0.02):
@@ -703,7 +703,7 @@ an alert; an attacker who wants to stay hidden uses the targeted version.
 {e['evasion ε=0.1']:.1%} at ε = 0.1 and {e['evasion ε=0.3']:.1%} at ε = 0.3, {cmp(e['evasion ε=0.1'], a['evasion ε=0.1'])} adversarial
 training alone at ε = 0.1 ({a['evasion ε=0.1']:.1%}) and {cmp(e['evasion ε=0.3'], a['evasion ε=0.3'])} it at ε = 0.3
 ({a['evasion ε=0.3']:.1%}), while recovering part of the lost accuracy ({e['clean accuracy']:.1%} clean, {e['false-alarm rate']:.1%} false alarms). An ensemble in which most members are
-*not* hardened is not robust ({u['evasion ε=0.1']:.1%} at ε = 0.1). Feature squeezing alone barely helps ({sq['evasion ε=0.1']:.1%} at ε = 0.1). Gradient masking looks perfect
+*not* hardened is not robust ({u['evasion ε=0.1']:.1%} at ε = 0.1). Feature squeezing alone {sq_word} ({sq['evasion ε=0.1']:.1%} vs {b['evasion ε=0.1']:.1%} with no defense at ε = 0.1). Gradient masking looks perfect
 against naive FGSM ({gm_n['evasion ε=0.1']:.1%}) but BPDA brings evasion back to {gm_b['evasion ε=0.1']:.1%}: it hides
 the gradient, not the weakness.
 """
