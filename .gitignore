@@ -30,3 +30,7 @@ module-05-phishing-detection/report/fig_*.png
 module-06-adversarial-lab/.venv/
 module-06-adversarial-lab/report/*.html
 module-06-adversarial-lab/report/fig_*.png
+capstone-07-phishing/.venv/
+capstone-07-phishing/report/*.html
+capstone-07-phishing/report/fig_*.png
+capstone-07-phishing/phishing_detector.joblib

@@ -1,0 +1,11 @@
+# Capstone 7: AI phishing email detector (Python 3.10-3.12)
+# Version ranges known to work; the exact versions of the submitted run are printed in notebook section 0.
+# Google Colab already provides all of these: no install needed there.
+numpy>=1.26,<3
+pandas>=2.2,<4
+scikit-learn>=1.5,<2
+scipy>=1.11,<2
+matplotlib>=3.8,<4
+seaborn>=0.13,<0.14
+joblib>=1.3,<2
+kagglehub>=0.3,<2
