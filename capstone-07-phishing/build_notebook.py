@@ -50,8 +50,8 @@ md(r"""
 ## 0 · Setup and reproducibility
 
 All randomness is fixed with `SEED = 42` (NumPy, the data split, cross-validation folds and every model). The versions
-printed below are the ones that produced the saved outputs; `requirements.txt` pins the versions used to build and test
-this notebook.
+printed below are the ones that produced the saved outputs; `requirements.txt` lists the version ranges this notebook
+was built and tested with (Colab already provides every package).
 """)
 
 code(r'''
