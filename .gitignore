@@ -34,3 +34,7 @@ capstone-07-phishing/.venv/
 capstone-07-phishing/report/*.html
 capstone-07-phishing/report/fig_*.png
 capstone-07-phishing/phishing_detector.joblib
+module-08-evasion-lab/.venv/
+module-08-evasion-lab/report/*.html
+module-08-evasion-lab/report/fig_*.png
+module-08-evasion-lab/models/
