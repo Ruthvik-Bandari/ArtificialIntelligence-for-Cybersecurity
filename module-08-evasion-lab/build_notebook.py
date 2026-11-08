@@ -827,7 +827,7 @@ assessment = f"""
   {cmpv('MNIST', rob, 'C&W success'):.0%} and {cmpv('CIFAR-10', rob, 'C&W success'):.0%} of the correctly classified
   images.
 * Gradient-masking check: on the robust models, multi-step PGD was {"at least as strong as" if all(gm_ok.values()) else "sometimes weaker than"}
-  single-step FGSM at every ε, C&W still succeeded, and accuracy fell towards zero at larger ε.
+  single-step FGSM at every ε, C&W still succeeded, and robust accuracy kept falling as ε grew.
   {"These are the expected signs of real robustness, with no sign of gradient masking." if all(gm_ok.values()) else "PGD being weaker than FGSM is a warning sign of gradient masking."}
 
 **Recommendations.**
