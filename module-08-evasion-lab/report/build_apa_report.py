@@ -21,7 +21,7 @@ AUTHOR = "Ruthvik Nath Bandari"
 AFFILIATION = "Northeastern University"
 COURSE = "AAI6680: AI for Cybersecurity"
 INSTRUCTOR = "Mimoza Dimodugno, PhD"
-DUE_DATE = "November 5, 2026"
+DUE_DATE = "November 8, 2026"
 # -----------------------------------------------------------------------------------------------
 
 HERE = Path(__file__).resolve().parent

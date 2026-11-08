@@ -15,7 +15,7 @@ from pptx.util import Emu, Inches, Pt
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "Bandari_Ruthvik_Nath_Module8_Real_World_Adversarial_Attacks.pptx"
-DATE = "November 5, 2026"
+DATE = "November 8, 2026"
 
 # ---- palette (shared with the Module 6 deck) ----------------------------------------------------
 NAVY = RGBColor(0x0F, 0x1B, 0x2D)
