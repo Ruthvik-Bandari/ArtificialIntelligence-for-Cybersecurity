@@ -38,3 +38,8 @@ module-08-evasion-lab/.venv/
 module-08-evasion-lab/report/*.html
 module-08-evasion-lab/report/fig_*.png
 module-08-evasion-lab/models/
+module-09-adversarial-training-lab/report/*.html
+module-09-adversarial-training-lab/report/fig_*.png
+module-09-adversarial-training-lab/models/
+module-10-federated-lab/report/*.html
+module-10-federated-lab/report/fig_*.png
