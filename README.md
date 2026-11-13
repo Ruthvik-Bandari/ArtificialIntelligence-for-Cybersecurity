@@ -5,6 +5,7 @@ Hands-on labs from the **AI for Cybersecurity** course at Northeastern Universit
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white)
 ![Google Colab](https://img.shields.io/badge/Runs%20on-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
 
 ## Modules
@@ -18,35 +19,37 @@ Hands-on labs from the **AI for Cybersecurity** course at Northeastern Universit
 | 3 | [AI industry transformation research](module-03-industry-transformation/) | A 10-slide leadership briefing on AI-driven threat detection and threat intelligence (Microsoft, CrowdStrike, Palo Alto, SentinelOne, Splunk), with a native ROI chart | Extensive security AI linked to **$1.9M** lower breach costs and **80** fewer days (IBM, 2025) |
 | 4 | [Credit card fraud detection](module-04-fraud-detection/) | SMOTE-in-the-folds pipeline with tuned logistic regression, random forest and XGBoost, a soft-voting ensemble, a fraud dashboard, threat intelligence report and real-time scoring with uncertainty bands | Ensemble PR-AUC **0.829**, catching 76 of 95 test frauds with 8 false alarms in 56,746 transactions |
 | 4 | [AI threat detection system](module-04-threat-detection/) | A Random Forest ensemble on NSL-KDD and a 9-slide deck on catching denial-of-service attacks, with a reality check on unseen attack types | **99.90%** held-out accuracy but **76.7%** on the official test set, a gap that argues for pairing supervised and anomaly detection |
+| 5 | [Phishing detection with NLP](module-05-phishing-detection/) | A stacked phishing classifier (text, URL and metadata specialists) on Enron mail plus synthetic phishing, with 29 engineered features, NLTK preprocessing and a threat-intelligence dashboard, then tested on 1,000 real phishing emails | PR-AUC **1.000** on synthetic test data but **0.0%** of real phishing caught: a documented case of a model learning templates, not phishing |
+| 5 | [Phishing Detective deck](module-05-email-analyzer/) | A 10-slide deck and Colab notebook: logistic regression that gives every email a safety score | **98.8%** accuracy on 3,500 unseen emails, **98.1%** of phishing caught, 17 false alarms |
+| 6 | [Adversarial attacks on an IDS](module-06-adversarial-lab/) | FGSM attacks (targeted and untargeted) on an MLP intrusion detector trained on CIC-IDS-2017, transfer to other models, and adversarial-training and ensemble defenses | Targeted FGSM at ε = 0.1 hid **93.8%** of detected attacks; adversarial training cut that to **3.9%** at the cost of clean accuracy (96.7% → 91.8%) |
+| 6 | [Adversarial attack analysis deck](module-06-adversarial-attacks/) | A 7-slide analysis of three real attacks (tape on a speed sign, a US$25M deepfake video call, prompt injection in Microsoft 365 Copilot) and the defenses companies use | Maps each case to evasion, deepfake or prompt-injection risk and the matching defense |
+| 7 | [Capstone: AI phishing email detector](capstone-07-phishing/) | An end-to-end detector on 43,512 cleaned emails: text, URL and header features, threshold tuning, cross-corpus checks, adversarial evasion tests and a `predict_phishing()` function | F1 **0.992**; tuned threshold cuts false positives from 28 to **9**; a layered ensemble holds **72.1%** detection under a good-word attack |
+| 8 | [Evasion attacks: FGSM, PGD and C&W](module-08-evasion-lab/) | Three attacks on an MNIST CNN and a fine-tuned ResNet-18 on CIFAR-10, transfer tests, and PGD adversarial training | PGD at ε = 0.01 cut CIFAR-10 accuracy from 93.5% to **1.4%**; adversarial training raised MNIST PGD accuracy at ε = 0.3 from 0.0% to **83.5%** |
+| 8 | [Real-world adversarial attacks deck](module-08-adversarial-attacks/) | A 10-slide risk assessment of documented attacks across industries (MITRE ATLAS cases), with a risk matrix and anomaly-detection defenses | Ranks evasion as the most common vector and finance, security tools and healthcare as most exposed |
+| 9 | [Adversarial training on Fashion-MNIST](module-09-adversarial-training-lab/) | A baseline CNN attacked with FGSM, then retrained on 50% clean and 50% on-the-fly FGSM batches, evaluated at four attack strengths with a PGD check for gradient masking | FGSM accuracy at ε = 0.1 rose from 8.2% to **86.3%**, but PGD cut the robust model to **10.8%**, exposing gradient masking |
+| 9 | [Adversarial defense strategies deck](module-09-adversarial-defenses/) | A 10-slide review of defenses at Google, Microsoft, Meta and Tesla, their costs, certified defenses and detection, the EU AI Act, a strategy chart and a risk matrix | Contrasts benchmark claims with field evidence and the cost of robust training (about 6.9× the training time) |
+| 10 | [Federated learning on MNIST](module-10-federated-lab/) | FedAvg across five non-IID clients (two digits each) with private data, a parameters-only message audit, centralized and IID comparisons, and a privacy-utility analysis | **81.6%** federated vs **98.1%** centralized; the IID reference reached **97.3%**, so most of the gap comes from the non-IID split |
+| 10 | [Privacy and AI ethics deck](module-10-privacy-ethics/) | A 10-slide analysis of privacy regulation in security monitoring (Amazon France Logistique, Microsoft Purview, Rite Aid), bias, governance, transparency and a compliance framework chart | Shows how GDPR and FTC enforcement shape privacy-by-design choices in AI security tools |
 
-Each folder has its own README covering results, figures and how to run or rebuild the work.
+Lab folders contain the executed notebook and an APA report built from its outputs; deck folders contain the slides as .pptx and PDF with the script that generates them. Folders with a README also cover results and how to run the work.
 
 ## Repository layout
 
+Each lab follows the same pattern:
+
 ```
-.
-├── module-01-intrusion-detection/
-│   ├── module1_lab_ids_cicids2017.ipynb      # notebook (dataset downloaded separately)
-│   ├── Ruthvik_Nath_Bandari_Module1_Lab_Report.pdf
-│   ├── Module1_AI_Threat_Mitigation.pptx     # presentation + speaker notes
-│   └── README.md
-├── module-02-classical-encryption/
-│   ├── Ruthvik_Nath_Bandari_Encryption_Lab2.ipynb
-│   ├── Ruthvik_Nath_Bandari_Module2_Lab_Report.pdf   # APA 7 report
-│   ├── figures/                              # generated by the notebook
-│   ├── report/build_apa_report.py            # builds the APA PDF
-│   └── README.md
-├── module-02-cia-triad-analysis/
-│   ├── Ruthvik_Nath_Bandari_Module2_CIA_Triad_Analysis.pptx / .pdf
-│   ├── build_deck.py                         # generates the deck
-│   └── README.md
-├── module-03-autoencoder-ids/
-│   ├── Bandari_Ruthvik_Nath_AI_IDS_lab3.ipynb     # autoencoder IDS (downloads NSL-KDD itself)
-│   ├── Bandari_Ruthvik_Nath_AI_IDS_lab3_Report.pdf
-│   ├── figures/  report/build_apa_report.py
-│   └── README.md
-└── requirements.txt                          # shared environment for all modules
+module-NN-<lab-name>/
+├── Bandari_Ruthvik_Nath_AI_IDS_lab3.ipynb        # executed Colab notebook (all outputs saved)
+├── Bandari_Ruthvik_Nath_AI_IDS_lab3_Report.pdf   # APA 7 report, numbers read from the notebook
+├── build_notebook.py                             # generates the notebook
+└── report/build_apa_report.py                    # builds the report from the executed notebook
+
+module-NN-<deck-name>/
+├── Bandari_Ruthvik_Nath_ModuleN_<Title>.pptx / .pdf
+└── build_deck.py                                 # generates the deck
 ```
+
+Modules 1 and 2 and the capstone use their own file names, the Module 4 and 5 deck folders also hold a notebook, and `requirements.txt` at the root is the shared environment.
 
 ## Getting started
 
@@ -66,10 +69,12 @@ Large datasets are not committed. Each module's README explains where to downloa
 
 ## Skills demonstrated
 
-- **Security ML:** unsupervised anomaly detection (density models, autoencoders), threshold selection under class imbalance, and per-attack-family evaluation
+- **Security ML:** unsupervised anomaly detection (density models, autoencoders), supervised detection of intrusions, fraud and phishing, threshold selection under class imbalance, and per-attack-family evaluation
+- **Adversarial ML:** FGSM, PGD and C&W attacks, transfer attacks, adversarial training, ensembles, and checks for gradient masking
+- **Privacy-preserving ML:** federated learning (FedAvg) with non-IID clients and a privacy-utility analysis
 - **Cryptanalysis:** frequency analysis, chi-squared scoring, pattern and known-plaintext attacks, and key-space analysis
 - **Data engineering:** data-quality audits, leakage-free preprocessing, and reproducible seeded experiments
-- **Threat analysis:** CIA triad impact assessment of real incidents, and control recommendations grounded in current practice
+- **Threat analysis:** CIA triad impact assessment of real incidents, risk matrices, AI regulation and ethics (GDPR, EU AI Act), and control recommendations grounded in current practice
 - **Communication:** technical reports, security comparison tables, and presentation decks
 
 ## Academic integrity
