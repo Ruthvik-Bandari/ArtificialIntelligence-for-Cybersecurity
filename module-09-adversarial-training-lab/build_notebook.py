@@ -656,9 +656,7 @@ against {g(B, 'FGSM', CFG['eps_grid'][-1]):.1%} for the baseline.
 {(f"For {' and '.join(leak) if len(leak) < 3 else ', '.join(leak[:-1]) + ' and ' + leak[-1]}, the robust model was even more accurate on FGSM images than on clean ones, a sign of label leaking: FGSM built from the true label can carry information about that label (Kurakin et al., 2017)." if leak else "")}
 
 **Trade-offs.** Clean accuracy {"fell" if trade > 0 else "changed"} from {clean_b:.1%} to {clean_r:.1%}
-({"a drop of " if trade > 0 else "a gain of "}{abs(100 * trade):.1f} points). {"That cost is small here" if trade < 0.02 else "That is the usual price of adversarial training"}; robustness and clean accuracy can pull against each other (Tsipras et al., 2019). Training took
-{cost:.1f}× as long ({BASE_TIME / CFG['epochs']:.1f}s versus {ROBUST_TIME / CFG['epochs']:.1f}s per epoch), because each step
-computes an extra gradient for the attack and trains on a double-size batch. The weakest class for the robust model
+({"a drop of " if trade > 0 else "a gain of "}{abs(100 * trade):.1f} points). {"That cost is small here" if trade < 0.02 else "That is the usual price of adversarial training"}; robustness and clean accuracy can pull against each other (Tsipras et al., 2019). {(f"Training took {cost:.1f}× as long as the baseline ({ROBUST_TIME / CFG['epochs']:.1f}s versus {BASE_TIME / CFG['epochs']:.1f}s per epoch), because each step computes an extra gradient for the attack and trains on a double-size batch." if cost >= 1.1 else f"Total training time was about the same as the baseline's ({ROBUST_TIME / CFG['epochs']:.1f}s versus {BASE_TIME / CFG['epochs']:.1f}s per epoch, {cost:.1f}×). Both totals include one-off compilation in the first epoch, which hides the extra work of each adversarial step: an extra gradient for the attack and a double-size batch.")} The weakest class for the robust model
 under attack was {worst_class} ({PER_CLASS.loc[worst_class, 'robust FGSM']:.1%}).
 
 **Recommendations.** FGSM adversarial training is a cheap and effective defense against FGSM-level attackers, but
