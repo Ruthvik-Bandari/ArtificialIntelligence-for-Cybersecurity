@@ -30,6 +30,8 @@ Hands-on labs from the **AI for Cybersecurity** course at Northeastern Universit
 | 9 | [Adversarial defense strategies deck](module-09-adversarial-defenses/) | A 10-slide review of defenses at Google, Microsoft, Meta and Tesla, their costs, certified defenses and detection, the EU AI Act, a strategy chart and a risk matrix | Contrasts benchmark claims with field evidence and the cost of robust training (about 6.9× the training time) |
 | 10 | [Federated learning on MNIST](module-10-federated-lab/) | FedAvg across five non-IID clients (two digits each) with private data, a parameters-only message audit, centralized and IID comparisons, and a privacy-utility analysis | **81.6%** federated vs **98.1%** centralized; the IID reference reached **97.3%**, so most of the gap comes from the non-IID split |
 | 10 | [Privacy and AI ethics deck](module-10-privacy-ethics/) | A 10-slide analysis of privacy regulation in security monitoring (Amazon France Logistique, Microsoft Purview, Rite Aid), bias, governance, transparency and a compliance framework chart | Shows how GDPR and FTC enforcement shape privacy-by-design choices in AI security tools |
+| 11 | [Differential privacy for income prediction](module-11-differential-privacy-lab/) | Laplace input perturbation and from-scratch DP-SGD (per-example clipping, Poisson sampling, a Rényi-DP accountant checked against Google's dp-accounting) on Adult Income at ε = 0.1–2, tested with membership inference, linkage and differencing attacks | DP-SGD kept **84.1%** accuracy at ε = 0.5 against **84.9%** without privacy; Laplace noise on numeric columns alone left **13–15%** of people re-identifiable through the categorical columns |
+| 11 | [Privacy-preserving AI deck](module-11-privacy-preserving-ai/) | A 10-slide analysis of federated learning, differential privacy and homomorphic encryption against cross-bank payment fraud (Swift, BIS Project Aurora, Chrome RAPPOR, Edge Password Monitor), with a privacy vs performance vs cost matrix | Privacy-preserving collaboration cut false alerts **40–80%** in Aurora's benchmark; the most private setup gained least |
 
 Lab folders contain the executed notebook and an APA report built from its outputs; deck folders contain the slides as .pptx and PDF with the script that generates them. Folders with a README also cover results and how to run the work.
 
@@ -71,7 +73,7 @@ Large datasets are not committed. Each module's README explains where to downloa
 
 - **Security ML:** unsupervised anomaly detection (density models, autoencoders), supervised detection of intrusions, fraud and phishing, threshold selection under class imbalance, and per-attack-family evaluation
 - **Adversarial ML:** FGSM, PGD and C&W attacks, transfer attacks, adversarial training, ensembles, and checks for gradient masking
-- **Privacy-preserving ML:** federated learning (FedAvg) with non-IID clients and a privacy-utility analysis
+- **Privacy-preserving ML:** federated learning (FedAvg) with non-IID clients, differential privacy (Laplace mechanism, DP-SGD with Rényi-DP accounting), and privacy attacks (membership inference, linkage, differencing)
 - **Cryptanalysis:** frequency analysis, chi-squared scoring, pattern and known-plaintext attacks, and key-space analysis
 - **Data engineering:** data-quality audits, leakage-free preprocessing, and reproducible seeded experiments
 - **Threat analysis:** CIA triad impact assessment of real incidents, risk matrices, AI regulation and ethics (GDPR, EU AI Act), and control recommendations grounded in current practice
