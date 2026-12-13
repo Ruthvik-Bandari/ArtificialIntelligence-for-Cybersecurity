@@ -9,6 +9,16 @@ pyarrow            # parquet engine for pandas
 
 # Modeling
 scikit-learn
+xgboost            # Module 4
+imbalanced-learn   # Module 4 (SMOTE)
+tensorflow         # Modules 3, 8, 9, 10, 12 and Capstone 15
+torch              # Modules 6 and 8
+torchvision        # Module 8
+
+# Data access and text
+kagglehub          # dataset downloads (Modules 4, 5, 6 and Capstone 7)
+requests           # Module 13
+nltk               # Module 5
 
 # Plotting
 matplotlib

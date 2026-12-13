@@ -1,6 +1,6 @@
 # Artificial Intelligence for Cybersecurity
 
-Hands-on labs from the **AI for Cybersecurity** course at Northeastern University. Each module applies statistical and machine-learning methods to a real security problem, building both the defence and the attack, and then reports what works, what fails and why.
+Hands-on labs, decks and two capstones from **AAI6680: AI for Cybersecurity** at Northeastern University (Fall 2026, complete). Each module applies statistical and machine-learning methods to a real security problem, building both the defence and the attack, and then reports what works, what fails and why.
 
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
@@ -30,14 +30,15 @@ Hands-on labs from the **AI for Cybersecurity** course at Northeastern Universit
 | 9 | [Adversarial defense strategies deck](module-09-adversarial-defenses/) | A 10-slide review of defenses at Google, Microsoft, Meta and Tesla, their costs, certified defenses and detection, the EU AI Act, a strategy chart and a risk matrix | Contrasts benchmark claims with field evidence and the cost of robust training (about 6.9× the training time) |
 | 10 | [Federated learning on MNIST](module-10-federated-lab/) | FedAvg across five non-IID clients (two digits each) with private data, a parameters-only message audit, centralized and IID comparisons, and a privacy-utility analysis | **81.6%** federated vs **98.1%** centralized; the IID reference reached **97.3%**, so most of the gap comes from the non-IID split |
 | 10 | [Privacy and AI ethics deck](module-10-privacy-ethics/) | A 10-slide analysis of privacy regulation in security monitoring (Amazon France Logistique, Microsoft Purview, Rite Aid), bias, governance, transparency and a compliance framework chart | Shows how GDPR and FTC enforcement shape privacy-by-design choices in AI security tools |
-| 11 | [Differential privacy for income prediction](module-11-differential-privacy-lab/) | Laplace input perturbation and from-scratch DP-SGD (per-example clipping, Poisson sampling, a Rényi-DP accountant checked against Google's dp-accounting) on Adult Income at ε = 0.1–2, tested with membership inference, linkage and differencing attacks | DP-SGD kept **84.1%** accuracy at ε = 0.5 against **84.9%** without privacy; Laplace noise on numeric columns alone left **13–15%** of people re-identifiable through the categorical columns |
+| 11 | [Differential privacy for income prediction](module-11-differential-privacy-lab/) | Laplace input perturbation and from-scratch DP-SGD (per-example clipping, Poisson sampling, a Rényi-DP accountant checked against Google's dp-accounting) on Adult Income at ε = 0.1–2, tested with membership inference, linkage and differencing attacks | DP-SGD kept **84.1%** accuracy at ε = 0.5 against **84.9%** without privacy; Laplace noise on numeric columns alone left **12.6–15.4%** of people re-identifiable through the categorical columns |
 | 11 | [Privacy-preserving AI deck](module-11-privacy-preserving-ai/) | A 10-slide analysis of federated learning, differential privacy and homomorphic encryption against cross-bank payment fraud (Swift, BIS Project Aurora, Chrome RAPPOR, Edge Password Monitor), with a privacy vs performance vs cost matrix | Privacy-preserving collaboration cut false alerts **40–80%** in Aurora's benchmark; the most private setup gained least |
 | 12 | [Federated learning with secure aggregation](module-12-federated-lab/) | FedAvg across five non-IID MNIST clients with simulated pairwise-mask secure aggregation, an IID control, centralized and local-only baselines, and a noise-level privacy-utility sweep | **82.9%** federated vs **98.1%** centralized (IID **97.2%**); secure aggregation matched plain FedAvg to 3×10⁻⁸ while each masked update correlated r ≈ 0 with the true one |
-| 12 | [Bias, transparency and accountability deck](module-12-ai-ethics-governance/) | A 10-slide governance review of bias in face recognition, fraud and threat models, explainable detection, accountability mechanisms and sector regulation, with an Ethical Framework Assessment Chart | UK police face-recognition trial: 22 false alerts for Black subjects vs 3 for White at threshold 0.56, none significant at 0.60 |
+| 12 | [Bias, transparency and accountability deck](module-12-ai-ethics-governance/) | A 10-slide governance review of bias in face recognition, fraud and threat models, explainable detection, accountability mechanisms and sector regulation, with an Ethical Framework Assessment Chart | UK police face-recognition trial: 22 Black subjects vs 3 White subjects got false alerts at threshold 0.56; at 0.60 the gap between groups was no longer significant |
 | 13 | [Apache log forensics](module-13-log-forensics-lab/) | A year of web-server access logs (2019, 490,720 requests) parsed with a chain-of-custody hash log, signature rules mapped to OWASP/MITRE ATT&CK, brute-force and burst detection, an Isolation Forest second opinion, sessionized attack timeline, impact analysis and IP geolocation | **28,943** attack requests (5.9%) from **6,086** IPs; 20% of attack traffic claimed to be a search-engine crawler; no sign of successful compromise |
 | 13 | [AI in digital forensics deck](module-13-ai-digital-forensics/) | A 10-slide review of AI forensic tools (file-fragment typing, LLM-assisted malware and timeline analysis), admissibility and evidence challenges, with an AI forensics capability assessment matrix | FiFTy CNN typed file fragments at 77.5% accuracy across 75 types vs 69% for the prior best tool |
+| 15 | [Capstone: critical vulnerabilities of AI systems](capstone-15-adversarial-robustness/) | A research report, deck and TensorFlow notebook on evasion attacks and defenses: a tuned MNIST CNN attacked with FGSM and PGD, defended with fast-FGSM and PGD adversarial training, and a gradient-masking trap exposed with logit and transfer attacks | FGSM at ε = 0.2 cut accuracy from 99.0% to **45.6%**; PGD training held **96.3%** (FGSM) and **95.2%** (PGD-40) with no clean-accuracy loss, while a masked model that looked 98.5% robust was really at 45.6% |
 
-Lab folders contain the executed notebook and an APA report built from its outputs; deck folders contain the slides as .pptx and PDF with the script that generates them. Folders with a README also cover results and how to run the work.
+Lab folders contain the executed notebook and an APA report built from its outputs; deck folders contain the slides as .pptx and PDF with the script that generates them. Every folder has a README with its results and how to run or rebuild the work.
 
 ## Repository layout
 
@@ -55,7 +56,7 @@ module-NN-<deck-name>/
 └── build_deck.py                                 # generates the deck
 ```
 
-Modules 1 and 2 and the capstone use their own file names, the Module 4 and 5 deck folders also hold a notebook, and `requirements.txt` at the root is the shared environment.
+Modules 1 and 2 and the capstones use their own file names, the Module 4 and 5 deck folders also hold a notebook, and `requirements.txt` at the root is the shared environment.
 
 ## Getting started
 
@@ -71,13 +72,16 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
+Capstone 15 pins its own environment in [`capstone-15-adversarial-robustness/requirements.txt`](capstone-15-adversarial-robustness/requirements.txt).
+
 Large datasets are not committed. Each module's README explains where to download them.
 
 ## Skills demonstrated
 
 - **Security ML:** unsupervised anomaly detection (density models, autoencoders), supervised detection of intrusions, fraud and phishing, threshold selection under class imbalance, and per-attack-family evaluation
-- **Adversarial ML:** FGSM, PGD and C&W attacks, transfer attacks, adversarial training, ensembles, and checks for gradient masking
+- **Adversarial ML:** FGSM, PGD and C&W attacks, transfer attacks, adversarial training (FGSM and PGD), ensembles, and checks for gradient masking and catastrophic overfitting
 - **Privacy-preserving ML:** federated learning (FedAvg) with non-IID clients, differential privacy (Laplace mechanism, DP-SGD with Rényi-DP accounting), and privacy attacks (membership inference, linkage, differencing)
+- **Digital forensics:** log parsing and normalization, chain of custody with SHA-256 hashing, signature and statistical attack detection mapped to MITRE ATT&CK, sessionized timelines and IOC extraction
 - **Cryptanalysis:** frequency analysis, chi-squared scoring, pattern and known-plaintext attacks, and key-space analysis
 - **Data engineering:** data-quality audits, leakage-free preprocessing, and reproducible seeded experiments
 - **Threat analysis:** CIA triad impact assessment of real incidents, risk matrices, AI regulation and ethics (GDPR, EU AI Act), and control recommendations grounded in current practice

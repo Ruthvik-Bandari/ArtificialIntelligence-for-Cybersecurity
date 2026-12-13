@@ -50,3 +50,5 @@ module-12-federated-lab/report/fig_*.png
 module-13-log-forensics-lab/report/*.html
 module-13-log-forensics-lab/report/fig_*.png
 module-13-log-forensics-lab/evidence/
+capstone-15-adversarial-robustness/report/*.html
+capstone-15-adversarial-robustness/report/fig_*.png
