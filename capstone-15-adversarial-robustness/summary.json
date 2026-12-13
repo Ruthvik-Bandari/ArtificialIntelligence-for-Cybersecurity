@@ -1,0 +1,292 @@
+{
+ "data_source": "tensorflow_datasets 4.9.10 (mnist)",
+ "split": {
+  "train": 54000,
+  "val": 6000,
+  "test": 10000
+ },
+ "eps_headline": 0.2,
+ "eps_list": [
+  0.0,
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.25,
+  0.3
+ ],
+ "eps_train": 0.3,
+ "clean": {
+  "baseline": 0.9899,
+  "adv_trained": 0.9898,
+  "mlp_val": 0.974
+ },
+ "macro_f1_clean": {
+  "baseline": 0.9898181625497676,
+  "adv_trained": 0.9897545757438166
+ },
+ "macro_f1_fgsm": {
+  "baseline": 0.4460045550217382,
+  "adv_trained": 0.9627597186335809
+ },
+ "fgsm": {
+  "baseline": [
+   0.9899,
+   0.9596,
+   0.8666,
+   0.6887,
+   0.456,
+   0.2389,
+   0.1136
+  ],
+  "adv_trained": [
+   0.9898,
+   0.9833,
+   0.9774,
+   0.9709,
+   0.963,
+   0.9552,
+   0.9452
+  ]
+ },
+ "fgsm_headline": {
+  "baseline": 0.456,
+  "adv_trained": 0.963
+ },
+ "pgd": {
+  "eps": 0.2,
+  "steps": 40,
+  "baseline": 0.0023,
+  "adv_trained": 0.9517,
+  "sweep_eps": [
+   0.1,
+   0.2,
+   0.3
+  ],
+  "sweep_n": 2000,
+  "sweep": {
+   "baseline": [
+    0.662,
+    0.0045,
+    0.0
+   ],
+   "adv_trained": [
+    0.973,
+    0.954,
+    0.9255
+   ]
+  },
+  "sanity_eps05_adv_trained": 0.017
+ },
+ "masking": {
+  "eps": 0.2,
+  "T": 100.0,
+  "clean": 0.9899,
+  "fgsm_naive": 0.9853,
+  "fgsm_logits": 0.456,
+  "transfer_from_mlp": 0.9099,
+  "zero_grad_share": 0.9949
+ },
+ "tuning": {
+  "chosen": "32/64 filters, dropout 0.25",
+  "grid": [
+   {
+    "filters": 32,
+    "dropout": 0.25,
+    "params": 1199882,
+    "val_acc": 0.9885,
+    "val_loss": 0.0385
+   },
+   {
+    "filters": 32,
+    "dropout": 0.5,
+    "params": 1199882,
+    "val_acc": 0.9878,
+    "val_loss": 0.0437
+   },
+   {
+    "filters": 16,
+    "dropout": 0.25,
+    "params": 596042,
+    "val_acc": 0.9877,
+    "val_loss": 0.0417
+   },
+   {
+    "filters": 16,
+    "dropout": 0.5,
+    "params": 596042,
+    "val_acc": 0.9852,
+    "val_loss": 0.0488
+   }
+  ],
+  "val_acc": 0.9905,
+  "default_val_acc": 0.987666666507721,
+  "mlp_val_acc": 0.974,
+  "epochs_trained": 6
+ },
+ "at_log": [
+  {
+   "model": "fast_fgsm_at",
+   "epoch": 1,
+   "loss": 0.6347,
+   "val_clean": 0.9827,
+   "val_FGSM_0.3": 0.78,
+   "val_PGD_0.3": 0.106,
+   "seconds": 48
+  },
+  {
+   "model": "fast_fgsm_at",
+   "epoch": 2,
+   "loss": 0.2606,
+   "val_clean": 0.9875,
+   "val_FGSM_0.3": 0.753,
+   "val_PGD_0.3": 0.021,
+   "seconds": 49
+  },
+  {
+   "model": "fast_fgsm_at",
+   "epoch": 3,
+   "loss": 0.2017,
+   "val_clean": 0.9897,
+   "val_FGSM_0.3": 0.763,
+   "val_PGD_0.3": 0.053,
+   "seconds": 47
+  },
+  {
+   "model": "fast_fgsm_at",
+   "epoch": 4,
+   "loss": 0.1864,
+   "val_clean": 0.9918,
+   "val_FGSM_0.3": 0.76,
+   "val_PGD_0.3": 0.051,
+   "seconds": 47
+  },
+  {
+   "model": "fast_fgsm_at",
+   "epoch": 5,
+   "loss": 0.1594,
+   "val_clean": 0.9917,
+   "val_FGSM_0.3": 0.914,
+   "val_PGD_0.3": 0.088,
+   "seconds": 47
+  },
+  {
+   "model": "fast_fgsm_at",
+   "epoch": 6,
+   "loss": 0.1341,
+   "val_clean": 0.9913,
+   "val_FGSM_0.3": 0.962,
+   "val_PGD_0.3": 0.079,
+   "seconds": 49
+  },
+  {
+   "model": "pgd_at",
+   "epoch": 1,
+   "loss": 0.7707,
+   "val_clean": 0.9808,
+   "val_FGSM_0.3": 0.79,
+   "val_PGD_0.3": 0.727,
+   "seconds": 82
+  },
+  {
+   "model": "pgd_at",
+   "epoch": 2,
+   "loss": 0.3587,
+   "val_clean": 0.9858,
+   "val_FGSM_0.3": 0.877,
+   "val_PGD_0.3": 0.829,
+   "seconds": 95
+  },
+  {
+   "model": "pgd_at",
+   "epoch": 3,
+   "loss": 0.2405,
+   "val_clean": 0.9875,
+   "val_FGSM_0.3": 0.908,
+   "val_PGD_0.3": 0.882,
+   "seconds": 92
+  },
+  {
+   "model": "pgd_at",
+   "epoch": 4,
+   "loss": 0.1799,
+   "val_clean": 0.9905,
+   "val_FGSM_0.3": 0.928,
+   "val_PGD_0.3": 0.898,
+   "seconds": 71
+  },
+  {
+   "model": "pgd_at",
+   "epoch": 5,
+   "loss": 0.1485,
+   "val_clean": 0.9905,
+   "val_FGSM_0.3": 0.937,
+   "val_PGD_0.3": 0.912,
+   "seconds": 37
+  },
+  {
+   "model": "pgd_at",
+   "epoch": 6,
+   "loss": 0.1246,
+   "val_clean": 0.991,
+   "val_FGSM_0.3": 0.938,
+   "val_PGD_0.3": 0.922,
+   "seconds": 37
+  }
+ ],
+ "fast_fgsm_at": {
+  "clean": 0.9915,
+  "fgsm_0.2": 0.9703,
+  "pgd_0.2": 0.7175,
+  "fgsm_0.3": 0.9661,
+  "pgd_0.3": 0.0765,
+  "catastrophic_overfitting": true
+ },
+ "at_method": "PGD-3 training, step 0.15, eps 0.3, 50% clean + 50% adversarial, 6 epochs",
+ "errors": {
+  "clean_baseline": 101,
+  "fgsm_baseline": 5440,
+  "fgsm_adv_trained": 370,
+  "top_flips_baseline": {
+   "9\u21924": 606,
+   "5\u21923": 288,
+   "2\u21921": 245,
+   "6\u21924": 212,
+   "8\u21922": 202
+  }
+ },
+ "per_class_f1_fgsm": {
+  "baseline F1 (FGSM)": [
+   0.6935,
+   0.6792,
+   0.3789,
+   0.4794,
+   0.4011,
+   0.318,
+   0.549,
+   0.5145,
+   0.3917,
+   0.0546
+  ],
+  "adv-trained F1 (FGSM)": [
+   0.9782,
+   0.9824,
+   0.9704,
+   0.9682,
+   0.9561,
+   0.9612,
+   0.9713,
+   0.9574,
+   0.9479,
+   0.9345
+  ]
+ },
+ "versions": {
+  "python": "3.12.13",
+  "tensorflow": "2.21.0",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.10.0",
+  "pandas": "3.1.2"
+ },
+ "runtime_min": 18.1
+}

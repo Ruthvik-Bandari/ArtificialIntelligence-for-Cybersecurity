@@ -1,0 +1,12 @@
+# Capstone 15: FGSM evasion and defenses on MNIST (Python 3.12; 3.10-3.12 should work)
+# Exact versions of the submitted run. Google Colab already provides all of these: no install needed there.
+tensorflow==2.21.0
+keras==3.16.0
+tensorflow-datasets==4.9.10
+importlib-resources==7.1.0   # needed by tensorflow-datasets outside Colab
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+matplotlib==3.11.2
+# To execute the notebook locally:
+jupyter
