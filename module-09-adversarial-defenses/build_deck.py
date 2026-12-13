@@ -540,7 +540,7 @@ bullets(s, MARGIN, 3.75, 12.1, 3.0, [
     "**Learned:** adversarial training is a production tool with a real cost.",
     "**Now I ask:** did an adaptive attacker test this defense?",
     "**Aspiration:** AI security engineering: layered, red-teamed models.",
-    "**Next step:** adaptive PGD checks on every model; my M9 FGSM-trained model scored 87% vs. FGSM, 18% vs. PGD.",
+    "**Next step:** adaptive PGD checks on every model; my M9 FGSM-trained model scored 86% vs. FGSM, 11% vs. PGD.",
 ], size=20, after=18)
 footer(s, "AAI6680 AI for Cybersecurity: course labs and presentations, Modules 1–9.", 9)
 notes(s, """In Modules 1, 3, 4 and 5 I built an intrusion detector, an autoencoder anomaly detector, a fraud detector and a
@@ -552,8 +552,8 @@ not whether it stops a fixed set of attacks, but whether an adaptive attacker ha
 distillation and Gemini's early results looked strong until someone adapted. My aspiration is to work in AI security or
 machine learning engineering, building models with layered defenses and adaptive red-team testing whose results could
 stand as evidence under rules such as Article 15 of the EU AI Act. My concrete next step comes from my Module 9 lab on
-Fashion-MNIST: adversarial training with FGSM raised accuracy against FGSM at epsilon 0.1 from 11.0 to 86.7 percent, but a
-20-step PGD attack cut that model to 18.2 percent, a sign of gradient masking. So from now on every model I evaluate will
+Fashion-MNIST: adversarial training with FGSM raised accuracy against FGSM at epsilon 0.1 from 8.2 to 86.3 percent, but a
+20-step PGD attack cut that model to 10.8 percent, a sign of gradient masking. So from now on every model I evaluate will
 get an adaptive multi-step attack, not just the attack it was trained on.""")
 
 # ---- slide 10: references ----------------------------------------------------------------------------------------
