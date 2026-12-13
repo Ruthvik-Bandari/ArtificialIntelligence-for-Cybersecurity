@@ -35,9 +35,9 @@ MNIST from TensorFlow Datasets: <https://www.tensorflow.org/datasets/catalog/mni
 3. Optional but faster: Runtime → Change runtime type → T4 GPU.
 4. Runtime → Run all.
 
-Colab already provides every package. A CPU runtime takes about 30–45 minutes; a T4 GPU is much faster.
+Colab already provides compatible versions of every package. A CPU runtime takes about 30–45 minutes; a T4 GPU is much faster.
 
-**Locally** (Python 3.10–3.12; the submitted run used 3.12.13 on a laptop CPU and took 18 minutes):
+**Locally** (Python 3.11 or 3.12; the submitted run used 3.12.13 on a laptop CPU):
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -57,5 +57,5 @@ Every random step uses seed 42. Section 0 of the notebook prints the exact packa
 | PGD-40 accuracy | 0.2% | 95.2% |
 | PGD-40 accuracy at ε = 0.3 (first 2,000 images) | 0.0% | 92.5% |
 
-- **Fast FGSM training collapsed (catastrophic overfitting).** At ε = 0.3 the cheaper one-step model kept 96.6% accuracy under FGSM but only 7.6% under PGD.
+- **Fast FGSM training was robust to FGSM only** (the signature of catastrophic overfitting). At ε = 0.3 the cheaper one-step model kept 96.6% accuracy under FGSM but only 7.6% under PGD.
 - **Gradient masking only looks robust.** A temperature-saturated softmax gives a zero input gradient on 99.5% of test images. Naive FGSM therefore leaves the masked model at 98.5%. FGSM on its logits drops it to 45.6%, the same as the undefended baseline. A black-box transfer attack from an MLP drops it to 91.0%.

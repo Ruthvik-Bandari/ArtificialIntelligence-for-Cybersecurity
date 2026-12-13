@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f6812f01">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0e78b8f1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7825,7 +7825,7 @@ slides.</p>
 <table>
 <thead>
 <tr>
-<th>Rubric item</th>
+<th>Requirement</th>
 <th>Where</th>
 </tr>
 </thead>
@@ -7872,7 +7872,7 @@ slides.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=384734e3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7a413bba">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7883,7 +7883,7 @@ last decimal places. All hyperparameters live in <code>CFG</code>.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=11b91a89">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5da5986d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7892,9 +7892,12 @@ last decimal places. All hyperparameters live in <code>CFG</code>.</p>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"TF_CPP_MIN_LOG_LEVEL"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">)</span>   <span class="c1"># hide TensorFlow's C++ info messages</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -7914,7 +7917,8 @@ last decimal places. All hyperparameters live in <code>CFG</code>.</p>
 <span class="n">CFG</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"val_size"</span><span class="p">:</span> <span class="mi">6000</span><span class="p">,</span>                       <span class="c1"># stratified validation split taken from the 60,000 training images</span>
     <span class="s2">"batch"</span><span class="p">:</span> <span class="mi">128</span><span class="p">,</span>
-    <span class="s2">"grid"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"filters"</span><span class="p">:</span> <span class="n">f</span><span class="p">,</span> <span class="s2">"dropout"</span><span class="p">:</span> <span class="n">d</span><span class="p">}</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)],</span>   <span class="c1"># CNN tuning grid</span>
+    <span class="s2">"grid"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"filters"</span><span class="p">:</span> <span class="n">f</span><span class="p">,</span> <span class="s2">"dropout"</span><span class="p">:</span> <span class="n">d</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="n">lr</span><span class="p">}</span>                   <span class="c1"># CNN tuning grid: 2 x 2 x 2 = 8 settings</span>
+             <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span> <span class="k">for</span> <span class="n">lr</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1e-3</span><span class="p">,</span> <span class="mf">5e-4</span><span class="p">)],</span>
     <span class="s2">"grid_epochs"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>                       <span class="c1"># short runs to rank the grid</span>
     <span class="s2">"max_epochs"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>                       <span class="c1"># final CNN: early stopping on validation loss</span>
     <span class="s2">"eps_list"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span>   <span class="c1"># L-infinity budgets in pixel units ([0, 1] scale)</span>
@@ -7950,7 +7954,7 @@ GPU: none (CPU run)
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a8b82f15">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ca8552aa">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7962,7 +7966,7 @@ TensorFlow Datasets is not installed, it falls back to <code>tf.keras.datasets.m
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b55f5da1">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d43b8fc1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7995,14 +7999,6 @@ TensorFlow Datasets is not installed, it falls back to <code>tf.keras.datasets.m
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1797174631.542614 1009373 tf_record_dataset_op.cc:396] The default buffer size is 262144, which is overridden by the user specified `buffer_size` of 8388608
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>source: tensorflow_datasets 4.9.10 (mnist)
 raw shapes: (60000, 28, 28, 1) (10000, 28, 28, 1) | dtype: uint8 | pixel range: 0 to 255
@@ -8012,7 +8008,7 @@ raw shapes: (60000, 28, 28, 1) (10000, 28, 28, 1) | dtype: uint8 | pixel range: 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6a5c093f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1236f53f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8033,7 +8029,7 @@ only for final evaluation.</li>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e24f74d3">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ef0f62a7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8074,13 +8070,19 @@ train  5331  6068  5362  5518  5258  4879  5326  5638  5266  5354
 val     592   674   596   613   584   542   592   627   585   595
 test    980  1135  1032  1010   982   892   958  1028   974  1009
 Largest class / smallest class in train: 1.24  (close to balanced)
-Pixels that are near-black or near-white: 89.7%  (MNIST is almost binary)
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Pixels that are near-black or near-white: 89.7%  (MNIST is almost binary)
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_data" id="cell-id=f0ba0ace">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_data" id="cell-id=fb356623">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8120,7 +8122,7 @@ Pixels that are near-black or near-white: 89.7%  (MNIST is almost binary)
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c0a556b0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b240a247">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8134,7 +8136,7 @@ background. A person still reads the digit easily.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e50b28f5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=614b3b09">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8146,7 +8148,7 @@ stable and gives the attack clean gradients.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a0714dfc">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7b171d82">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8165,7 +8167,7 @@ stable and gives the attack clean gradients.</p>
         <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Input</span><span class="p">((</span><span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span>
         <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">)],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"mlp"</span><span class="p">))</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">build_cnn</span><span class="p">(</span><span class="n">filters</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cnn"</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_cnn</span><span class="p">(</span><span class="n">filters</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cnn"</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Two 3x3 conv layers -&gt; max-pool -&gt; dense 128 -&gt; 10 logits, dropout after pooling and after the dense layer."""</span>
     <span class="k">return</span> <span class="n">compile_model</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
         <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Input</span><span class="p">((</span><span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
@@ -8173,7 +8175,7 @@ stable and gives the attack clean gradients.</p>
         <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">filters</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
         <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">MaxPooling2D</span><span class="p">(),</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">dropout</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span>
         <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">dropout</span><span class="p">),</span>
-        <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">)],</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">))</span>
+        <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">)],</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">),</span> <span class="n">lr</span><span class="o">=</span><span class="n">lr</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -8205,20 +8207,21 @@ stable and gives the attack clean gradients.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4b4f3fce">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d0dd7976">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="2.2-Tuning-a-convolutional-network">2.2 Tuning a convolutional network<a class="anchor-link" href="#2.2-Tuning-a-convolutional-network">¶</a></h3><p>A CNN suits images better because its filters share weights across positions. Two hyperparameters are tuned on the
-validation set with a small grid: the number of filters (16 or 32 in the first layer, twice that in the second) and the
-dropout rate (0.25 or 0.5). Each setting trains for 2 epochs, which is enough to rank them. Then the winner is trained
-to convergence with early stopping. The test set is not touched during tuning.</p>
+validation set with a grid of eight settings: the number of filters (16 or 32 in the first layer, twice that in the
+second), the dropout rate (0.25 or 0.5) and the Adam learning rate (0.001 or 0.0005). Each setting trains for 2 epochs,
+which is enough to rank them. Then the winner is trained to convergence with early stopping on validation loss. The test
+set is not touched during tuning.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ff40621d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=40bcfea2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8229,16 +8232,17 @@ to convergence with early stopping. The test set is not touched during tuning.</
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">CFG</span><span class="p">[</span><span class="s2">"grid"</span><span class="p">]:</span>
     <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">set_random_seed</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
-    <span class="n">m</span> <span class="o">=</span> <span class="n">build_cnn</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"dropout"</span><span class="p">])</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">build_cnn</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"dropout"</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="n">g</span><span class="p">[</span><span class="s2">"lr"</span><span class="p">])</span>
     <span class="n">h</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">CFG</span><span class="p">[</span><span class="s2">"batch"</span><span class="p">],</span> <span class="n">epochs</span><span class="o">=</span><span class="n">CFG</span><span class="p">[</span><span class="s2">"grid_epochs"</span><span class="p">],</span>
               <span class="n">validation_data</span><span class="o">=</span><span class="p">(</span><span class="n">x_val</span><span class="p">,</span> <span class="n">y_val</span><span class="p">),</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="o">**</span><span class="n">g</span><span class="p">,</span> <span class="s2">"params"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">count_params</span><span class="p">(),</span> <span class="s2">"val_acc"</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"val_accuracy"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
                  <span class="s2">"val_loss"</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"val_loss"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]})</span>
 <span class="n">GRID</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"val_acc"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
-<span class="n">BEST</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"filters"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">filters</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"dropout"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">dropout</span><span class="p">[</span><span class="mi">0</span><span class="p">])}</span>
-<span class="n">DEFAULT_VAL</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">GRID</span><span class="p">[(</span><span class="n">GRID</span><span class="o">.</span><span class="n">filters</span> <span class="o">==</span> <span class="mi">16</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">dropout</span> <span class="o">==</span> <span class="mf">0.25</span><span class="p">)]</span><span class="o">.</span><span class="n">val_acc</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"chosen:"</span><span class="p">,</span> <span class="n">BEST</span><span class="p">)</span>
+<span class="n">BEST</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"filters"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">filters</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"dropout"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">dropout</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">lr</span><span class="p">[</span><span class="mi">0</span><span class="p">])}</span>
+<span class="n">GRID_SPREAD</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">GRID</span><span class="o">.</span><span class="n">val_acc</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">GRID</span><span class="o">.</span><span class="n">val_acc</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"chosen:"</span><span class="p">,</span> <span class="n">BEST</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"| spread between best and worst setting: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">GRID_SPREAD</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> points "</span>
+      <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">GRID_SPREAD</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">y_val</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">y_val</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> validation images)"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8251,18 +8255,22 @@ to convergence with early stopping. The test set is not touched during tuning.</
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> filters  dropout  params  val_acc  val_loss
-      32     0.25 1199882   0.9885    0.0385
-      32     0.50 1199882   0.9878    0.0437
-      16     0.25  596042   0.9877    0.0417
-      16     0.50  596042   0.9852    0.0488
-chosen: {'filters': 32, 'dropout': 0.25}
+<pre> filters  dropout     lr  params  val_acc  val_loss
+      32     0.25 0.0010 1199882   0.9885    0.0385
+      32     0.50 0.0010 1199882   0.9878    0.0437
+      16     0.25 0.0010  596042   0.9877    0.0417
+      32     0.25 0.0005 1199882   0.9873    0.0437
+      16     0.50 0.0010  596042   0.9852    0.0488
+      32     0.50 0.0005 1199882   0.9843    0.0503
+      16     0.25 0.0005  596042   0.9840    0.0526
+      16     0.50 0.0005  596042   0.9827    0.0647
+chosen: {'filters': 32, 'dropout': 0.25, 'lr': 0.001} | spread between best and worst setting: 0.58 points (35 of 6,000 validation images)
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7eb83bf2">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0004796f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8271,7 +8279,7 @@ chosen: {'filters': 32, 'dropout': 0.25}
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">set_random_seed</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
-<span class="n">baseline</span> <span class="o">=</span> <span class="n">build_cnn</span><span class="p">(</span><span class="n">BEST</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">BEST</span><span class="p">[</span><span class="s2">"dropout"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"baseline_cnn"</span><span class="p">)</span>
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">build_cnn</span><span class="p">(</span><span class="n">BEST</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">BEST</span><span class="p">[</span><span class="s2">"dropout"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"baseline_cnn"</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="n">BEST</span><span class="p">[</span><span class="s2">"lr"</span><span class="p">])</span>
 <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 <span class="n">hist</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">CFG</span><span class="p">[</span><span class="s2">"batch"</span><span class="p">],</span> <span class="n">epochs</span><span class="o">=</span><span class="n">CFG</span><span class="p">[</span><span class="s2">"max_epochs"</span><span class="p">],</span>
                     <span class="n">validation_data</span><span class="o">=</span><span class="p">(</span><span class="n">x_val</span><span class="p">,</span> <span class="n">y_val</span><span class="p">),</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
@@ -8294,7 +8302,7 @@ chosen: {'filters': 32, 'dropout': 0.25}
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>trained 6 epochs in 100s; best epoch by validation loss: 4
+<pre>trained 6 epochs in 103s; best epoch by validation loss: 4
 validation accuracy: MLP 0.9740 -&gt; tuned CNN 0.9905 (validation errors cut by 63%)
 </pre>
 </div>
@@ -8302,22 +8310,25 @@ validation accuracy: MLP 0.9740 -&gt; tuned CNN 0.9905 (validation errors cut by
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1e6574f8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7bc579ad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>What improved and why.</strong> The CNN's convolutions see local strokes wherever they appear in the image, while the MLP has
-to learn every position separately. The printout above shows how many validation errors that removes. The grid shows
-whether more filters or more dropout helped at this training length. Early stopping keeps the epoch with the lowest
-validation loss, so the final model is not over-fitted. This tuned CNN is the <strong>baseline</strong> that is attacked and then
-defended below.</p>
+to learn every position separately. In this run the tuned CNN reached 99.05% validation
+accuracy against the MLP's 97.40%, removing 63%
+of its validation errors. That architecture change is the real improvement. Inside the grid, the best and worst settings
+differed by only 0.58 points (35 of 6,000 images), so
+the choice of 32/64 filters, dropout 0.25, learning rate 0.001 is a reasonable pick rather than a decisive one: on MNIST this CNN is not sensitive
+to these settings. Early stopping keeps the epoch with the lowest validation loss, so the final model
+is not over-fitted. This tuned CNN is the <strong>baseline</strong> that is attacked and then defended below.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d85b20e3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d517f3fd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8329,7 +8340,7 @@ class whose misses we want to see.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3e208332">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=728d7247">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8397,7 +8408,7 @@ weighted avg     0.9899    0.9899    0.9899     10000
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cc8b2bb3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7fbdd40f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8409,7 +8420,7 @@ This is the baseline's honest error. The attacks below create errors on images t
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f17be8e1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=390fb74e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8427,7 +8438,7 @@ FGSM is really robust, not just resistant to one weak attack.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cafb8494">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bc9f50dd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8513,7 +8524,7 @@ weighted avg     0.4534    0.4560    0.4495     10000
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=29254592">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=71056161">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8592,13 +8603,26 @@ weighted avg     0.4534    0.4560    0.4495     10000
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>PGD-40 ε = 0.2 on all 10,000 test images: baseline accuracy 0.0023 (64s)
+<pre>PGD-40 ε = 0.2 on all 10,000 test images: baseline accuracy 0.0023 (65s)
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_fgsm_examples" id="cell-id=4f461ce9">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bd52fa65">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The sweep shows accuracy falling steadily as ε grows. PGD at the headline budget is the stronger test: it spends 40
+small steps where FGSM spends one. The next figure shows what the attack looks like: for one digit of each class, the
+clean image, the perturbation and the adversarial image the baseline gets wrong.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_fgsm_examples" id="cell-id=5edaedbf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8649,7 +8673,7 @@ weighted avg     0.4534    0.4560    0.4495     10000
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=af6f870c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=27c460df">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8663,7 +8687,7 @@ claims must be tested with more than FGSM.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2e7c5019">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3a972f3d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8679,7 +8703,9 @@ FGSM step of 1.25 ε, projected back into the ball. It costs about one extra gra
 the ball. It costs about three extra gradients per batch.</li>
 </ul>
 <p>In both, the adversarial images are crafted <strong>on the fly</strong> against the model's <em>current</em> weights, and the model trains
-on each clean batch together with its adversarial copy (50% / 50%), which keeps clean accuracy high. The training
+on each clean batch together with its adversarial copy (50% / 50%), which keeps clean accuracy high. (Wong et al. and
+Madry et al. train on adversarial images only, and Madry et al. use 40 PGD steps for MNIST; the 50/50 mix and 3 steps
+are this notebook's cheaper variants.) The training
 budget is ε = 0.3, the standard MNIST budget (Madry et al., 2018), so all test budgets up to 0.3 are covered.</p>
 <p>Validation accuracy under PGD is logged every epoch. It is the alarm for <strong>catastrophic overfitting</strong> (Wong et al.,
 2020): a model that learns to beat the one-step attack it is trained on while its robustness to iterative attacks
@@ -8687,7 +8713,7 @@ collapses.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=963d3f4f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=01908498">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8701,7 +8727,7 @@ collapses.</p>
 <span class="w">    </span><span class="sd">"""Train a fresh tuned CNN on 50% clean + 50% adversarial batches; the attack runs against the current weights."""</span>
     <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">set_random_seed</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">build_cnn</span><span class="p">(</span><span class="n">BEST</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">],</span> <span class="n">BEST</span><span class="p">[</span><span class="s2">"dropout"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-    <span class="n">opt</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="mf">1e-3</span><span class="p">)</span>
+    <span class="n">opt</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">BEST</span><span class="p">[</span><span class="s2">"lr"</span><span class="p">])</span>
 
     <span class="nd">@tf</span><span class="o">.</span><span class="n">function</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
@@ -8757,42 +8783,42 @@ collapses.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'fast_fgsm_at', 'epoch': 1, 'loss': 0.6347, 'val_clean': 0.9827, 'val_FGSM_0.3': 0.78, 'val_PGD_0.3': 0.106, 'seconds': 48}
+<pre>{'model': 'fast_fgsm_at', 'epoch': 1, 'loss': 0.6347, 'val_clean': 0.9827, 'val_FGSM_0.3': 0.78, 'val_PGD_0.3': 0.106, 'seconds': 54}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'fast_fgsm_at', 'epoch': 2, 'loss': 0.2606, 'val_clean': 0.9875, 'val_FGSM_0.3': 0.753, 'val_PGD_0.3': 0.021, 'seconds': 49}
+<pre>{'model': 'fast_fgsm_at', 'epoch': 2, 'loss': 0.2606, 'val_clean': 0.9875, 'val_FGSM_0.3': 0.753, 'val_PGD_0.3': 0.021, 'seconds': 52}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'fast_fgsm_at', 'epoch': 3, 'loss': 0.2017, 'val_clean': 0.9897, 'val_FGSM_0.3': 0.763, 'val_PGD_0.3': 0.053, 'seconds': 47}
+<pre>{'model': 'fast_fgsm_at', 'epoch': 3, 'loss': 0.2017, 'val_clean': 0.9897, 'val_FGSM_0.3': 0.763, 'val_PGD_0.3': 0.053, 'seconds': 50}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'fast_fgsm_at', 'epoch': 4, 'loss': 0.1864, 'val_clean': 0.9918, 'val_FGSM_0.3': 0.76, 'val_PGD_0.3': 0.051, 'seconds': 47}
+<pre>{'model': 'fast_fgsm_at', 'epoch': 4, 'loss': 0.1864, 'val_clean': 0.9918, 'val_FGSM_0.3': 0.76, 'val_PGD_0.3': 0.051, 'seconds': 50}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'fast_fgsm_at', 'epoch': 5, 'loss': 0.1594, 'val_clean': 0.9917, 'val_FGSM_0.3': 0.914, 'val_PGD_0.3': 0.088, 'seconds': 47}
+<pre>{'model': 'fast_fgsm_at', 'epoch': 5, 'loss': 0.1594, 'val_clean': 0.9917, 'val_FGSM_0.3': 0.914, 'val_PGD_0.3': 0.088, 'seconds': 48}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'fast_fgsm_at', 'epoch': 6, 'loss': 0.1341, 'val_clean': 0.9913, 'val_FGSM_0.3': 0.962, 'val_PGD_0.3': 0.079, 'seconds': 49}
+<pre>{'model': 'fast_fgsm_at', 'epoch': 6, 'loss': 0.1341, 'val_clean': 0.9913, 'val_FGSM_0.3': 0.962, 'val_PGD_0.3': 0.079, 'seconds': 52}
 
 PGD training (3 steps of 0.15 after a random start)
 </pre>
@@ -8801,21 +8827,21 @@ PGD training (3 steps of 0.15 after a random start)
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'pgd_at', 'epoch': 1, 'loss': 0.7707, 'val_clean': 0.9808, 'val_FGSM_0.3': 0.79, 'val_PGD_0.3': 0.727, 'seconds': 82}
+<pre>{'model': 'pgd_at', 'epoch': 1, 'loss': 0.7707, 'val_clean': 0.9808, 'val_FGSM_0.3': 0.79, 'val_PGD_0.3': 0.727, 'seconds': 73}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'pgd_at', 'epoch': 2, 'loss': 0.3587, 'val_clean': 0.9858, 'val_FGSM_0.3': 0.877, 'val_PGD_0.3': 0.829, 'seconds': 95}
+<pre>{'model': 'pgd_at', 'epoch': 2, 'loss': 0.3587, 'val_clean': 0.9858, 'val_FGSM_0.3': 0.877, 'val_PGD_0.3': 0.829, 'seconds': 67}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'pgd_at', 'epoch': 3, 'loss': 0.2405, 'val_clean': 0.9875, 'val_FGSM_0.3': 0.908, 'val_PGD_0.3': 0.882, 'seconds': 92}
+<pre>{'model': 'pgd_at', 'epoch': 3, 'loss': 0.2405, 'val_clean': 0.9875, 'val_FGSM_0.3': 0.908, 'val_PGD_0.3': 0.882, 'seconds': 65}
 </pre>
 </div>
 </div>
@@ -8829,20 +8855,20 @@ PGD training (3 steps of 0.15 after a random start)
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'pgd_at', 'epoch': 5, 'loss': 0.1485, 'val_clean': 0.9905, 'val_FGSM_0.3': 0.937, 'val_PGD_0.3': 0.912, 'seconds': 37}
+<pre>{'model': 'pgd_at', 'epoch': 5, 'loss': 0.1485, 'val_clean': 0.9905, 'val_FGSM_0.3': 0.937, 'val_PGD_0.3': 0.912, 'seconds': 69}
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'model': 'pgd_at', 'epoch': 6, 'loss': 0.1246, 'val_clean': 0.991, 'val_FGSM_0.3': 0.938, 'val_PGD_0.3': 0.922, 'seconds': 37}
+<pre>{'model': 'pgd_at', 'epoch': 6, 'loss': 0.1246, 'val_clean': 0.991, 'val_FGSM_0.3': 0.938, 'val_PGD_0.3': 0.922, 'seconds': 74}
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_training" id="cell-id=a11e71c5">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_training" id="cell-id=a4a17071">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8854,7 +8880,7 @@ PGD training (3 steps of 0.15 after a random start)
 <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="n">EPS</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">):</span>
     <span class="n">FAST</span><span class="p">[</span><span class="sa">f</span><span class="s2">"fgsm_</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">accuracy</span><span class="p">(</span><span class="n">fast_at</span><span class="p">,</span> <span class="n">attack</span><span class="p">(</span><span class="n">fgsm</span><span class="p">,</span> <span class="n">fast_at</span><span class="p">,</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">e</span><span class="p">),</span> <span class="n">y_test</span><span class="p">)</span>
     <span class="n">FAST</span><span class="p">[</span><span class="sa">f</span><span class="s2">"pgd_</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">accuracy</span><span class="p">(</span><span class="n">fast_at</span><span class="p">,</span> <span class="n">attack</span><span class="p">(</span><span class="n">pgd</span><span class="p">,</span> <span class="n">fast_at</span><span class="p">,</span> <span class="n">x_test</span><span class="p">[:</span><span class="n">n_pgd</span><span class="p">],</span> <span class="n">y_test</span><span class="p">[:</span><span class="n">n_pgd</span><span class="p">],</span> <span class="n">e</span><span class="p">),</span> <span class="n">y_test</span><span class="p">[:</span><span class="n">n_pgd</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">FAST</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"fast FGSM-trained model (PGD on the first 2,000 test images)"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">FAST</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"fast FGSM-trained model (FGSM on 10,000, PGD on the first 2,000 test images)"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
 
 <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">nm</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">AT_LOG</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)):</span>
@@ -8894,7 +8920,21 @@ pgd_0.3     0.0765
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4db1daba">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3c8d8814">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Reading the curves.</strong> For each training method the figure tracks clean, FGSM and PGD accuracy on 1,000 validation
+images after every epoch. The question is whether FGSM and PGD accuracy rise <em>together</em>. If FGSM accuracy climbs while
+PGD accuracy stays near zero, the model has learned to defeat the one-step attack, not to classify the neighbourhood of
+each digit correctly. That is the signature of catastrophic overfitting (Wong et al., 2020).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=25441f56">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8902,12 +8942,15 @@ pgd_0.3     0.0765
 <div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">collapsed</span> <span class="o">=</span> <span class="n">FAST</span><span class="p">[</span><span class="s2">"pgd_0.3"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">FAST</span><span class="p">[</span><span class="s2">"fgsm_0.3"</span><span class="p">]</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># "robust to FGSM only": FGSM accuracy at the training budget is at least 50 points above PGD accuracy</span>
+<span class="n">collapsed</span> <span class="o">=</span> <span class="n">FAST</span><span class="p">[</span><span class="s2">"fgsm_0.3"</span><span class="p">]</span> <span class="o">-</span> <span class="n">FAST</span><span class="p">[</span><span class="s2">"pgd_0.3"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.5</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Reading the training curves"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Fast FGSM training: FGSM ε = 0.3 accuracy </span><span class="si">{</span><span class="n">FAST</span><span class="p">[</span><span class="s1">'fgsm_0.3'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, PGD ε = 0.3 accuracy </span><span class="si">{</span><span class="n">FAST</span><span class="p">[</span><span class="s1">'pgd_0.3'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">. "</span>
-      <span class="o">+</span> <span class="p">(</span><span class="s2">"The model beats the one-step attack it trained on while iterative attacks still break it: "</span>
-         <span class="s2">"catastrophic overfitting, so FGSM accuracy alone would have overstated its robustness."</span>
-         <span class="k">if</span> <span class="n">collapsed</span> <span class="k">else</span> <span class="s2">"No sign of catastrophic overfitting in this run."</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Fast FGSM training: at ε = 0.3, FGSM accuracy </span><span class="si">{</span><span class="n">FAST</span><span class="p">[</span><span class="s1">'fgsm_0.3'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> but PGD accuracy </span><span class="si">{</span><span class="n">FAST</span><span class="p">[</span><span class="s1">'pgd_0.3'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span>
+      <span class="sa">f</span><span class="s2">" (at ε = </span><span class="si">{</span><span class="n">EPS</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">FAST</span><span class="p">[</span><span class="sa">f</span><span class="s1">'fgsm_</span><span class="si">{</span><span class="n">EPS</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> vs </span><span class="si">{</span><span class="n">FAST</span><span class="p">[</span><span class="sa">f</span><span class="s1">'pgd_</span><span class="si">{</span><span class="n">EPS</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">). "</span>
+      <span class="o">+</span> <span class="p">(</span><span class="s2">"It was robust to FGSM only, the signature of catastrophic overfitting: validation PGD accuracy at ε = 0.3 "</span>
+         <span class="sa">f</span><span class="s2">"never rose above </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'val_PGD_0.3'</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">LOG_FAST</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> in any epoch, so FGSM accuracy alone "</span>
+         <span class="s2">"would have overstated its robustness."</span>
+         <span class="k">if</span> <span class="n">collapsed</span> <span class="k">else</span> <span class="s2">"Its FGSM and PGD accuracy stayed close: no sign of catastrophic overfitting in this run."</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- PGD-3 training: validation PGD ε = 0.3 accuracy reached </span><span class="si">{</span><span class="n">LOG_PGD</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s1">'val_PGD_0.3'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> after "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">CFG</span><span class="p">[</span><span class="s1">'at_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2"> epochs; it is used as the defended model from here on."</span><span class="p">)</span>
 </pre></div>
@@ -8923,7 +8966,7 @@ pgd_0.3     0.0765
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Reading the training curves
-- Fast FGSM training: FGSM ε = 0.3 accuracy 96.6%, PGD ε = 0.3 accuracy 7.6%. The model beats the one-step attack it trained on while iterative attacks still break it: catastrophic overfitting, so FGSM accuracy alone would have overstated its robustness.
+- Fast FGSM training: at ε = 0.3, FGSM accuracy 96.6% but PGD accuracy 7.6% (at ε = 0.2: 97.0% vs 71.8%). It was robust to FGSM only, the signature of catastrophic overfitting: validation PGD accuracy at ε = 0.3 never rose above 10.6% in any epoch, so FGSM accuracy alone would have overstated its robustness.
 - PGD-3 training: validation PGD ε = 0.3 accuracy reached 92.2% after 6 epochs; it is used as the defended model from here on.
 </pre>
 </div>
@@ -8931,7 +8974,7 @@ pgd_0.3     0.0765
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b5ab3a09">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7bd42230">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8954,7 +8997,7 @@ no gradients of the target needed).</li>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0097ce9d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7ff5f6dc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8981,14 +9024,24 @@ no gradients of the target needed).</li>
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">masked_probs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1000</span><span class="p">])</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
                                                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="mi">1000</span><span class="p">)]),</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="n">y_test</span><span class="p">))</span>
 
+<span class="nd">@tf</span><span class="o">.</span><span class="n">function</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">naive_grad</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">tf</span><span class="o">.</span><span class="n">GradientTape</span><span class="p">()</span> <span class="k">as</span> <span class="n">tape</span><span class="p">:</span>
+        <span class="n">tape</span><span class="o">.</span><span class="n">watch</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">clip_by_value</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">masked_probs</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">y</span><span class="p">,</span> <span class="n">batch_dims</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">1e-7</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">tape</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+
+<span class="n">ZERO_GRAD</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">naive_grad</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">constant</span><span class="p">(</span><span class="n">x_test</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1000</span><span class="p">]),</span> <span class="n">tf</span><span class="o">.</span><span class="n">constant</span><span class="p">(</span><span class="n">y_test</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1000</span><span class="p">]))</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x_test</span><span class="p">),</span> <span class="mi">1000</span><span class="p">)])))</span>
 <span class="n">x_naive</span> <span class="o">=</span> <span class="n">attack</span><span class="p">(</span><span class="n">naive_fgsm_masked</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">EPS</span><span class="p">)</span>
-<span class="n">ZERO_GRAD</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">x_naive</span> <span class="o">==</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))))</span>
+<span class="n">UNCHANGED</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">x_naive</span> <span class="o">==</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))))</span>
 <span class="n">x_transfer</span> <span class="o">=</span> <span class="n">attack</span><span class="p">(</span><span class="n">fgsm</span><span class="p">,</span> <span class="n">mlp</span><span class="p">,</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">EPS</span><span class="p">)</span>
 <span class="n">MASK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"clean"</span><span class="p">:</span> <span class="n">masked_accuracy</span><span class="p">(</span><span class="n">x_test</span><span class="p">),</span>
         <span class="s2">"fgsm_naive"</span><span class="p">:</span> <span class="n">masked_accuracy</span><span class="p">(</span><span class="n">x_naive</span><span class="p">),</span>
         <span class="s2">"fgsm_logits"</span><span class="p">:</span> <span class="n">masked_accuracy</span><span class="p">(</span><span class="n">attack</span><span class="p">(</span><span class="n">fgsm</span><span class="p">,</span> <span class="n">baseline</span><span class="p">,</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">EPS</span><span class="p">)),</span>
         <span class="s2">"transfer_from_mlp"</span><span class="p">:</span> <span class="n">masked_accuracy</span><span class="p">(</span><span class="n">x_transfer</span><span class="p">)}</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"share of test images whose input gradient was exactly zero (image unchanged): </span><span class="si">{</span><span class="n">ZERO_GRAD</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"test images whose input gradient is exactly zero: </span><span class="si">{</span><span class="n">ZERO_GRAD</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">; left unchanged by naive FGSM: </span><span class="si">{</span><span class="n">UNCHANGED</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">MASK</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"masked model accuracy, ε = </span><span class="si">{</span><span class="n">EPS</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
 </pre></div>
 </div>
@@ -9002,7 +9055,7 @@ no gradients of the target needed).</li>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>share of test images whose input gradient was exactly zero (image unchanged): 99.5%
+<pre>test images whose input gradient is exactly zero: 99.5%; left unchanged by naive FGSM: 99.5%
 clean                0.9899
 fgsm_naive           0.9853
 fgsm_logits          0.4560
@@ -9013,32 +9066,37 @@ transfer_from_mlp    0.9099
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1bd7700c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6fd5161c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>What this shows.</strong> Naive FGSM leaves almost every image untouched, because the gradient is exactly zero, so the
-masked model <em>looks</em> robust. Its real accuracy under the same budget is shown by the logit attack, and the transfer
-attack lowers it without any gradient access at all. This is the pattern Athalye et al. (2018) found in 7 of 9
+masked model <em>looks</em> robust. Its real accuracy under the same budget is shown by the logit attack. That number equals
+the baseline's FGSM accuracy <strong>by construction</strong>: the masked model is the baseline plus a monotone output layer, so it
+makes the same predictions on the same images. The transfer attack lowers accuracy without any gradient access to the
+target at all. This is the pattern Athalye et al. (2018) found in 7 of 9
 defenses published at ICLR 2018: hiding gradients defeats one attack implementation, not the attacker. The sanity
 checks in Section 7 (PGD weaker than FGSM? accuracy near 0 at a huge ε?) are how this failure is caught.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ef780c62">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a0533643">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="7.-Pre-defense-vs-post-defense-evaluation">7. Pre-defense vs post-defense evaluation<a class="anchor-link" href="#7.-Pre-defense-vs-post-defense-evaluation">¶</a></h2>
+<h2 id="7.-Pre-defense-vs-post-defense-evaluation">7. Pre-defense vs post-defense evaluation<a class="anchor-link" href="#7.-Pre-defense-vs-post-defense-evaluation">¶</a></h2><p>From here on, "adv-trained" means the <strong>PGD-trained</strong> model from Section 5. The first cell computes every headline
+number: FGSM on all 10,000 test images at each ε, PGD-40 on all images at ε = 0.2 and on the first 2,000 at ε = 0.1,
+0.2 and 0.3, and the sanity check (PGD at ε = 0.5 should drive accuracy close to zero; if it did not, the model would be
+masking gradients rather than being robust). Each model is always attacked through its own gradients.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a1fb72e3">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=af4175c2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9093,7 +9151,7 @@ checks in Section 7 (PGD weaker than FGSM? accuracy near 0 at a huge ε?) are ho
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>PGD on the robust model: 33s
+<pre>PGD on the robust model: 69s
 </pre>
 </div>
 </div>
@@ -9130,7 +9188,19 @@ PGD-40 ε=0.2 accuracy    0.0023       0.9517             NaN            NaN
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d6c4ece5">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=42910703">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Per-class precision, recall and F1 under attack.</strong> Accuracy can hide a defense that protects most classes and abandons
+one. The report below and the per-class F1 comparison show whether every digit is protected.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=87c37bd7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9141,8 +9211,8 @@ PGD-40 ε=0.2 accuracy    0.0023       0.9517             NaN            NaN
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Adversarially trained model under FGSM ε = </span><span class="si">{</span><span class="n">EPS</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred_fgsm_rob</span><span class="p">,</span> <span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
 <span class="n">per_class</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"baseline F1 (FGSM)"</span><span class="p">:</span> <span class="n">precision_recall_fscore_support</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred_fgsm_base</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="mi">2</span><span class="p">],</span>
-    <span class="s2">"adv-trained F1 (FGSM)"</span><span class="p">:</span> <span class="n">precision_recall_fscore_support</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred_fgsm_rob</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="mi">2</span><span class="p">]})</span>
+    <span class="s2">"baseline F1 (FGSM)"</span><span class="p">:</span> <span class="n">precision_recall_fscore_support</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred_fgsm_base</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="mi">2</span><span class="p">],</span>
+    <span class="s2">"adv-trained F1 (FGSM)"</span><span class="p">:</span> <span class="n">precision_recall_fscore_support</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred_fgsm_rob</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="mi">2</span><span class="p">]})</span>
 <span class="n">per_class</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"digit"</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">per_class</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
 </pre></div>
@@ -9181,19 +9251,21 @@ adv-trained F1 (FGSM)  0.978  0.982  0.970  0.968  0.956  0.961  0.971  0.957  0
 </pre>
 </div>
 </div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>/private/tmp/claude-501/s/114903116292/scratchpad/cap15/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2148: FutureWarning: The default value of `average` will change from None to 'binary' in 1.12.
-  warnings.warn(
-/private/tmp/claude-501/s/114903116292/scratchpad/cap15/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2148: FutureWarning: The default value of `average` will change from None to 'binary' in 1.12.
-  warnings.warn(
-</pre>
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3bfe88e0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_robustness" id="cell-id=659cf48f">
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Accuracy under attack.</strong> Left: accuracy against ε for both models, under FGSM (solid) and PGD-40 (dashed), plus the
+fast FGSM-trained model under PGD (dotted). Right: the gradient-masked model under the three attacks from Section 6.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_robustness" id="cell-id=6df068d0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9235,7 +9307,20 @@ adv-trained F1 (FGSM)  0.978  0.982  0.970  0.968  0.956  0.961  0.971  0.957  0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_confusion" id="cell-id=c5b4c205">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1bcb1066">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Confusion matrices.</strong> Rows are true digits, columns are predictions; off-diagonal cells are errors. Under attack the
+baseline's errors pile into a few columns (the attack pushes many digits toward the same wrong classes), while the
+defended model's matrix stays close to diagonal.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_confusion" id="cell-id=588db644">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9274,7 +9359,19 @@ adv-trained F1 (FGSM)  0.978  0.982  0.970  0.968  0.956  0.961  0.971  0.957  0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_robust_errors" id="cell-id=8a5ebe57">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a4814e5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Error examples after the defense.</strong> Images the defended model classifies correctly when clean but gets wrong under
+FGSM. Many are thin, broken or unusually written digits, where a small change is enough to cross a class boundary.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_fig_robust_errors" id="cell-id=4208b6c7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9318,7 +9415,7 @@ adv-trained F1 (FGSM)  0.978  0.982  0.970  0.968  0.956  0.961  0.971  0.957  0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9c1ea9aa">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=87d8bf69">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9338,8 +9435,8 @@ adv-trained F1 (FGSM)  0.978  0.982  0.970  0.968  0.956  0.961  0.971  0.957  0
 <span class="n">e3</span> <span class="o">=</span> <span class="n">PGD_EPS</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- At the training budget ε = 0.3: FGSM accuracy </span><span class="si">{</span><span class="n">ROB_FGSM_CURVE</span><span class="p">[</span><span class="n">CFG</span><span class="p">[</span><span class="s1">'eps_list'</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, PGD "</span>
       <span class="sa">f</span><span class="s2">"accuracy </span><span class="si">{</span><span class="n">PGD_CURVE</span><span class="p">[</span><span class="s1">'adv_trained'</span><span class="p">][</span><span class="n">e3</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> (the fast FGSM-trained model: </span><span class="si">{</span><span class="n">FAST</span><span class="p">[</span><span class="s1">'pgd_0.3'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Gradient masking: naive FGSM leaves the masked model at </span><span class="si">{</span><span class="n">MASK</span><span class="p">[</span><span class="s1">'fgsm_naive'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, "</span>
-      <span class="sa">f</span><span class="s2">"an adaptive attack drops it to </span><span class="si">{</span><span class="n">MASK</span><span class="p">[</span><span class="s1">'fgsm_logits'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, the same as the undefended baseline."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Gradient masking: naive FGSM leaves the masked model at </span><span class="si">{</span><span class="n">MASK</span><span class="p">[</span><span class="s1">'fgsm_naive'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">; FGSM on its logits drops "</span>
+      <span class="sa">f</span><span class="s2">"it to </span><span class="si">{</span><span class="n">MASK</span><span class="p">[</span><span class="s1">'fgsm_logits'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">, the undefended baseline's accuracy (identical by construction)."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9357,14 +9454,14 @@ adv-trained F1 (FGSM)  0.978  0.982  0.970  0.968  0.956  0.961  0.971  0.957  0
 - FGSM ε = 0.2: 45.6% -&gt; 96.3%; macro-F1 0.446 -&gt; 0.963.
 - PGD-40 ε = 0.2: 0.2% -&gt; 95.2%. PGD is stronger than FGSM on the defended model, as it should be; the gap (1.1 points) is robustness that FGSM alone overstates.
 - At the training budget ε = 0.3: FGSM accuracy 94.5%, PGD accuracy 92.5% (the fast FGSM-trained model: 7.6%).
-- Gradient masking: naive FGSM leaves the masked model at 98.5%, an adaptive attack drops it to 45.6%, the same as the undefended baseline.
+- Gradient masking: naive FGSM leaves the masked model at 98.5%; FGSM on its logits drops it to 45.6%, the undefended baseline's accuracy (identical by construction).
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=60feb721">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aa452373">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9374,7 +9471,10 @@ adv-trained F1 (FGSM)  0.978  0.982  0.970  0.968  0.956  0.961  0.971  0.957  0
 two error types have different costs. An evasion attack is designed to create <strong>false negatives</strong>: malware scored
 benign, a fraudulent payment approved, a tumour missed. A defense that also raises <strong>false positives</strong> sends analysts
 chasing false alarms and blocks legitimate users, and alert fatigue then hides the real attacks. Here adversarial
-training changed clean accuracy only slightly (Section 7). In other domains the clean-accuracy cost of robustness can
+training changed clean accuracy only slightly (Section 7). In this run clean accuracy went from
+98.99% to 98.98%, while under FGSM the baseline's recall for the digit
+9 fell to 4.2%: almost every one of
+those digits became a false negative. In other domains the clean-accuracy cost of robustness can
 be larger (Tsipras et al., 2019), so the operating threshold should be re-tuned after adding a defense, and both error
 rates reported, not just accuracy.</p>
 <p><strong>Privacy.</strong> Robust training is not free for privacy. Song et al. (2019) showed that adversarially trained models leak
@@ -9390,7 +9490,7 @@ monitoring and human review for high-stakes decisions.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_summary" id="cell-id=f6193dbb">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_summary" id="cell-id=ba62b4dc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9413,9 +9513,9 @@ monitoring and human review for high-stakes decisions.</p>
             <span class="s2">"sweep_eps"</span><span class="p">:</span> <span class="n">PGD_EPS</span><span class="p">,</span> <span class="s2">"sweep_n"</span><span class="p">:</span> <span class="n">n_pgd</span><span class="p">,</span> <span class="s2">"sweep"</span><span class="p">:</span> <span class="n">PGD_CURVE</span><span class="p">,</span> <span class="s2">"sanity_eps05_adv_trained"</span><span class="p">:</span> <span class="n">SANITY</span><span class="p">},</span>
     <span class="s2">"masking"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"eps"</span><span class="p">:</span> <span class="n">EPS</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span> <span class="s2">"clean"</span><span class="p">:</span> <span class="n">MASK</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">],</span> <span class="s2">"fgsm_naive"</span><span class="p">:</span> <span class="n">MASK</span><span class="p">[</span><span class="s2">"fgsm_naive"</span><span class="p">],</span>
                 <span class="s2">"fgsm_logits"</span><span class="p">:</span> <span class="n">MASK</span><span class="p">[</span><span class="s2">"fgsm_logits"</span><span class="p">],</span> <span class="s2">"transfer_from_mlp"</span><span class="p">:</span> <span class="n">MASK</span><span class="p">[</span><span class="s2">"transfer_from_mlp"</span><span class="p">],</span>
-                <span class="s2">"zero_grad_share"</span><span class="p">:</span> <span class="n">ZERO_GRAD</span><span class="p">},</span>
-    <span class="s2">"tuning"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"chosen"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BEST</span><span class="p">[</span><span class="s1">'filters'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">BEST</span><span class="p">[</span><span class="s1">'filters'</span><span class="p">]</span><span class="si">}</span><span class="s2"> filters, dropout </span><span class="si">{</span><span class="n">BEST</span><span class="p">[</span><span class="s1">'dropout'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-               <span class="s2">"grid"</span><span class="p">:</span> <span class="n">GRID</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"records"</span><span class="p">),</span> <span class="s2">"val_acc"</span><span class="p">:</span> <span class="n">BASE_VAL</span><span class="p">,</span> <span class="s2">"default_val_acc"</span><span class="p">:</span> <span class="n">DEFAULT_VAL</span><span class="p">,</span>
+                <span class="s2">"zero_grad_share"</span><span class="p">:</span> <span class="n">ZERO_GRAD</span><span class="p">,</span> <span class="s2">"unchanged_share"</span><span class="p">:</span> <span class="n">UNCHANGED</span><span class="p">},</span>
+    <span class="s2">"tuning"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"chosen"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BEST</span><span class="p">[</span><span class="s1">'filters'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">BEST</span><span class="p">[</span><span class="s1">'filters'</span><span class="p">]</span><span class="si">}</span><span class="s2"> filters, dropout </span><span class="si">{</span><span class="n">BEST</span><span class="p">[</span><span class="s1">'dropout'</span><span class="p">]</span><span class="si">}</span><span class="s2">, learning rate </span><span class="si">{</span><span class="n">BEST</span><span class="p">[</span><span class="s1">'lr'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+               <span class="s2">"grid"</span><span class="p">:</span> <span class="n">GRID</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"records"</span><span class="p">),</span> <span class="s2">"val_acc"</span><span class="p">:</span> <span class="n">BASE_VAL</span><span class="p">,</span> <span class="s2">"grid_spread"</span><span class="p">:</span> <span class="n">GRID_SPREAD</span><span class="p">,</span>
                <span class="s2">"mlp_val_acc"</span><span class="p">:</span> <span class="n">MLP_VAL</span><span class="p">,</span> <span class="s2">"epochs_trained"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">hist</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">])},</span>
     <span class="s2">"at_log"</span><span class="p">:</span> <span class="n">AT_LOG</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"records"</span><span class="p">),</span>
     <span class="s2">"fast_fgsm_at"</span><span class="p">:</span> <span class="p">{</span><span class="o">**</span><span class="n">FAST</span><span class="p">,</span> <span class="s2">"catastrophic_overfitting"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">collapsed</span><span class="p">)},</span>
@@ -9424,7 +9524,12 @@ monitoring and human review for high-stakes decisions.</p>
                <span class="s2">"fgsm_baseline"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">pred_fgsm_base</span> <span class="o">!=</span> <span class="n">y_test</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
                <span class="s2">"fgsm_adv_trained"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">pred_fgsm_rob</span> <span class="o">!=</span> <span class="n">y_test</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
                <span class="s2">"top_flips_baseline"</span><span class="p">:</span> <span class="n">flips</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()},</span>
-    <span class="s2">"per_class_f1_fgsm"</span><span class="p">:</span> <span class="n">per_class</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"list"</span><span class="p">),</span>
+    <span class="s2">"per_class_f1_fgsm"</span><span class="p">:</span> <span class="n">per_class</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"list"</span><span class="p">),</span>
+    <span class="s2">"macro_pr_fgsm"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"baseline"</span><span class="p">:</span> <span class="p">[</span><span class="n">BASE_FGSM</span><span class="p">[</span><span class="s2">"macro_precision"</span><span class="p">],</span> <span class="n">BASE_FGSM</span><span class="p">[</span><span class="s2">"macro_recall"</span><span class="p">]],</span>
+                      <span class="s2">"adv_trained"</span><span class="p">:</span> <span class="p">[</span><span class="n">ROB_FGSM</span><span class="p">[</span><span class="s2">"macro_precision"</span><span class="p">],</span> <span class="n">ROB_FGSM</span><span class="p">[</span><span class="s2">"macro_recall"</span><span class="p">]]},</span>
+    <span class="s2">"macro_pr_clean"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"baseline"</span><span class="p">:</span> <span class="p">[</span><span class="n">BASE_CLEAN</span><span class="p">[</span><span class="s2">"macro_precision"</span><span class="p">],</span> <span class="n">BASE_CLEAN</span><span class="p">[</span><span class="s2">"macro_recall"</span><span class="p">]],</span>
+                       <span class="s2">"adv_trained"</span><span class="p">:</span> <span class="p">[</span><span class="n">ROB_CLEAN</span><span class="p">[</span><span class="s2">"macro_precision"</span><span class="p">],</span> <span class="n">ROB_CLEAN</span><span class="p">[</span><span class="s2">"macro_recall"</span><span class="p">]]},</span>
+    <span class="s2">"recall_fgsm_baseline"</span><span class="p">:</span> <span class="n">precision_recall_fscore_support</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred_fgsm_base</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
     <span class="s2">"versions"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"python"</span><span class="p">:</span> <span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">(),</span> <span class="s2">"tensorflow"</span><span class="p">:</span> <span class="n">tf</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span> <span class="s2">"numpy"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span>
                  <span class="s2">"scikit_learn"</span><span class="p">:</span> <span class="n">sklearn</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span> <span class="s2">"pandas"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">__version__</span><span class="p">},</span>
     <span class="s2">"runtime_min"</span><span class="p">:</span> <span class="nb">round</span><span class="p">((</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">T_START</span><span class="p">)</span> <span class="o">/</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
@@ -9530,14 +9635,16 @@ monitoring and human review for high-stakes decisions.</p>
   "fgsm_naive": 0.9853,
   "fgsm_logits": 0.456,
   "transfer_from_mlp": 0.9099,
-  "zero_grad_share": 0.9949
+  "zero_grad_share": 0.9949,
+  "unchanged_share": 0.9949
  },
  "tuning": {
-  "chosen": "32/64 filters, dropout 0.25",
+  "chosen": "32/64 filters, dropout 0.25, learning rate 0.001",
   "grid": [
    {
     "filters": 32,
     "dropout": 0.25,
+    "lr": 0.001,
     "params": 1199882,
     "val_acc": 0.9885,
     "val_loss": 0.0385
@@ -9545,6 +9652,7 @@ monitoring and human review for high-stakes decisions.</p>
    {
     "filters": 32,
     "dropout": 0.5,
+    "lr": 0.001,
     "params": 1199882,
     "val_acc": 0.9878,
     "val_loss": 0.0437
@@ -9552,20 +9660,54 @@ monitoring and human review for high-stakes decisions.</p>
    {
     "filters": 16,
     "dropout": 0.25,
+    "lr": 0.001,
     "params": 596042,
     "val_acc": 0.9877,
     "val_loss": 0.0417
    },
    {
+    "filters": 32,
+    "dropout": 0.25,
+    "lr": 0.0005,
+    "params": 1199882,
+    "val_acc": 0.9873,
+    "val_loss": 0.0437
+   },
+   {
     "filters": 16,
     "dropout": 0.5,
+    "lr": 0.001,
     "params": 596042,
     "val_acc": 0.9852,
     "val_loss": 0.0488
+   },
+   {
+    "filters": 32,
+    "dropout": 0.5,
+    "lr": 0.0005,
+    "params": 1199882,
+    "val_acc": 0.9843,
+    "val_loss": 0.0503
+   },
+   {
+    "filters": 16,
+    "dropout": 0.25,
+    "lr": 0.0005,
+    "params": 596042,
+    "val_acc": 0.984,
+    "val_loss": 0.0526
+   },
+   {
+    "filters": 16,
+    "dropout": 0.5,
+    "lr": 0.0005,
+    "params": 596042,
+    "val_acc": 0.9827,
+    "val_loss": 0.0647
    }
   ],
   "val_acc": 0.9905,
-  "default_val_acc": 0.987666666507721,
+  "grid_spread": 0.005833327770233154,
   "mlp_val_acc": 0.974,
   "epochs_trained": 6
  },
@@ -9577,7 +9719,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9827,
    "val_FGSM_0.3": 0.78,
    "val_PGD_0.3": 0.106,
-   "seconds": 48
+   "seconds": 54
   },
   {
    "model": "fast_fgsm_at",
@@ -9586,7 +9728,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9875,
    "val_FGSM_0.3": 0.753,
    "val_PGD_0.3": 0.021,
-   "seconds": 49
+   "seconds": 52
   },
   {
    "model": "fast_fgsm_at",
@@ -9595,7 +9737,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9897,
    "val_FGSM_0.3": 0.763,
    "val_PGD_0.3": 0.053,
-   "seconds": 47
+   "seconds": 50
   },
   {
    "model": "fast_fgsm_at",
@@ -9604,7 +9746,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9918,
    "val_FGSM_0.3": 0.76,
    "val_PGD_0.3": 0.051,
-   "seconds": 47
+   "seconds": 50
   },
   {
    "model": "fast_fgsm_at",
@@ -9613,7 +9755,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9917,
    "val_FGSM_0.3": 0.914,
    "val_PGD_0.3": 0.088,
-   "seconds": 47
+   "seconds": 48
   },
   {
    "model": "fast_fgsm_at",
@@ -9622,7 +9764,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9913,
    "val_FGSM_0.3": 0.962,
    "val_PGD_0.3": 0.079,
-   "seconds": 49
+   "seconds": 52
   },
   {
    "model": "pgd_at",
@@ -9631,7 +9773,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9808,
    "val_FGSM_0.3": 0.79,
    "val_PGD_0.3": 0.727,
-   "seconds": 82
+   "seconds": 73
   },
   {
    "model": "pgd_at",
@@ -9640,7 +9782,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9858,
    "val_FGSM_0.3": 0.877,
    "val_PGD_0.3": 0.829,
-   "seconds": 95
+   "seconds": 67
   },
   {
    "model": "pgd_at",
@@ -9649,7 +9791,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9875,
    "val_FGSM_0.3": 0.908,
    "val_PGD_0.3": 0.882,
-   "seconds": 92
+   "seconds": 65
   },
   {
    "model": "pgd_at",
@@ -9667,7 +9809,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.9905,
    "val_FGSM_0.3": 0.937,
    "val_PGD_0.3": 0.912,
-   "seconds": 37
+   "seconds": 69
   },
   {
    "model": "pgd_at",
@@ -9676,7 +9818,7 @@ monitoring and human review for high-stakes decisions.</p>
    "val_clean": 0.991,
    "val_FGSM_0.3": 0.938,
    "val_PGD_0.3": 0.922,
-   "seconds": 37
+   "seconds": 74
   }
  ],
  "fast_fgsm_at": {
@@ -9702,30 +9844,62 @@ monitoring and human review for high-stakes decisions.</p>
  },
  "per_class_f1_fgsm": {
   "baseline F1 (FGSM)": [
-   0.6935,
-   0.6792,
-   0.3789,
-   0.4794,
-   0.4011,
-   0.318,
-   0.549,
-   0.5145,
-   0.3917,
-   0.0546
+   0.6934950385887542,
+   0.6791979949874687,
+   0.3789287295263391,
+   0.47943118334179785,
+   0.40110759493670883,
+   0.3180428134556575,
+   0.5490430622009569,
+   0.5144755576649265,
+   0.3917426788286126,
+   0.05458089668615984
   ],
   "adv-trained F1 (FGSM)": [
-   0.9782,
-   0.9824,
-   0.9704,
-   0.9682,
-   0.9561,
-   0.9612,
-   0.9713,
-   0.9574,
-   0.9479,
-   0.9345
+   0.9782498735457764,
+   0.9823788546255506,
+   0.9704314105671352,
+   0.9681592039800995,
+   0.9560723514211886,
+   0.9612141652613828,
+   0.9713093375065206,
+   0.9573643410852714,
+   0.9479112944816916,
+   0.9345063538611925
   ]
  },
+ "macro_pr_fgsm": {
+  "baseline": [
+   0.45111390261007067,
+   0.45148418781088395
+  ],
+  "adv_trained": [
+   0.9629425602444431,
+   0.9626826849197766
+  ]
+ },
+ "macro_pr_clean": {
+  "baseline": [
+   0.9898677951442691,
+   0.9897945289844088
+  ],
+  "adv_trained": [
+   0.9898752977002054,
+   0.9896632616901193
+  ]
+ },
+ "recall_fgsm_baseline": [
+  0.6418367346938776,
+  0.7162995594713656,
+  0.41472868217054265,
+  0.46732673267326735,
+  0.5162932790224033,
+  0.2914798206278027,
+  0.4791231732776618,
+  0.5272373540856031,
+  0.4188911704312115,
+  0.04162537165510406
+ ],
  "versions": {
   "python": "3.12.13",
   "tensorflow": "2.21.0",
@@ -9733,10 +9907,43 @@ monitoring and human review for high-stakes decisions.</p>
   "scikit_learn": "1.10.0",
   "pandas": "3.1.2"
  },
- "runtime_min": 18.1
+ "runtime_min": 22.3
 }
 </pre>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7b69040d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><p>Athalye, A., Carlini, N., &amp; Wagner, D. (2018). Obfuscated gradients give a false sense of security: Circumventing
+defenses to adversarial examples. In <em>Proceedings of the 35th International Conference on Machine Learning</em> (Vol. 80,
+pp. 274–283). PMLR. <a href="https://proceedings.mlr.press/v80/athalye18a.html">https://proceedings.mlr.press/v80/athalye18a.html</a></p>
+<p>Goodfellow, I. J., Shlens, J., &amp; Szegedy, C. (2015). Explaining and harnessing adversarial examples. <em>3rd International
+Conference on Learning Representations (ICLR 2015)</em>. <a href="https://arxiv.org/abs/1412.6572">https://arxiv.org/abs/1412.6572</a></p>
+<p>LeCun, Y., Bottou, L., Bengio, Y., &amp; Haffner, P. (1998). Gradient-based learning applied to document recognition.
+<em>Proceedings of the IEEE, 86</em>(11), 2278–2324. <a href="https://doi.org/10.1109/5.726791">https://doi.org/10.1109/5.726791</a></p>
+<p>Madry, A., Makelov, A., Schmidt, L., Tsipras, D., &amp; Vladu, A. (2018). Towards deep learning models resistant to
+adversarial attacks. <em>6th International Conference on Learning Representations (ICLR 2018)</em>.
+<a href="https://arxiv.org/abs/1706.06083">https://arxiv.org/abs/1706.06083</a></p>
+<p>Papernot, N., McDaniel, P., Goodfellow, I., Jha, S., Celik, Z. B., &amp; Swami, A. (2017). Practical black-box attacks
+against machine learning. In <em>Proceedings of the 2017 ACM on Asia Conference on Computer and Communications Security</em>
+(pp. 506–519). ACM. <a href="https://doi.org/10.1145/3052973.3053009">https://doi.org/10.1145/3052973.3053009</a></p>
+<p>Papernot, N., McDaniel, P., Wu, X., Jha, S., &amp; Swami, A. (2016). Distillation as a defense to adversarial perturbations
+against deep neural networks. In <em>2016 IEEE Symposium on Security and Privacy</em> (pp. 582–597). IEEE.
+<a href="https://doi.org/10.1109/SP.2016.41">https://doi.org/10.1109/SP.2016.41</a></p>
+<p>Song, L., Shokri, R., &amp; Mittal, P. (2019). Privacy risks of securing machine learning models against adversarial
+examples. In <em>Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security</em> (pp. 241–257).
+ACM. <a href="https://doi.org/10.1145/3319535.3354211">https://doi.org/10.1145/3319535.3354211</a></p>
+<p>Tsipras, D., Santurkar, S., Engstrom, L., Turner, A., &amp; Madry, A. (2019). Robustness may be at odds with accuracy. <em>7th
+International Conference on Learning Representations (ICLR 2019)</em>. <a href="https://arxiv.org/abs/1805.12152">https://arxiv.org/abs/1805.12152</a></p>
+<p>Wong, E., Rice, L., &amp; Kolter, J. Z. (2020). Fast is better than free: Revisiting adversarial training. <em>8th
+International Conference on Learning Representations (ICLR 2020)</em>. <a href="https://arxiv.org/abs/2001.03994">https://arxiv.org/abs/2001.03994</a></p>
 </div>
 </div>
 </div>

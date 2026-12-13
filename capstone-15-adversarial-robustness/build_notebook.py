@@ -5,9 +5,18 @@ Output: Bandari_Ruthvik_Nath_Capstone15_Notebook.ipynb
 """
 from pathlib import Path
 
+import json
+
 import nbformat as nbf
 
-OUT = Path(__file__).resolve().parent / "Bandari_Ruthvik_Nath_Capstone15_Notebook.ipynb"
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "Bandari_Ruthvik_Nath_Capstone15_Notebook.ipynb"
+# Markdown that states results is filled from the run's own summary.json (written by the notebook's last cell).
+# Workflow: build -> execute -> rebuild (markdown only changes) -> copy the executed outputs across.
+R = json.loads((HERE / "summary.json").read_text()) if (HERE / "summary.json").exists() else None
+if R and "grid_spread" not in R.get("tuning", {}):   # summary from an older version of the notebook
+    R = None
+P = lambda v, d=1: f"{100 * v:.{d}f}%"
 cells = []
 
 
@@ -50,7 +59,7 @@ model theft and physical-world attacks are discussed in the report, not run here
 see `README.md` and `requirements.txt`. The last cell prints a JSON summary of every number used in the report and
 slides.
 
-| Rubric item | Where |
+| Requirement | Where |
 |---|---|
 | Problem definition | This cell |
 | Data and features, preprocessing | Section 1 |
@@ -72,9 +81,12 @@ last decimal places. All hyperparameters live in `CFG`.
 
 code(r'''
 import json
+import os
 import platform
 import time
 from pathlib import Path
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")   # hide TensorFlow's C++ info messages
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -94,7 +106,8 @@ T_START = time.time()
 CFG = {
     "val_size": 6000,                       # stratified validation split taken from the 60,000 training images
     "batch": 128,
-    "grid": [{"filters": f, "dropout": d} for f in (16, 32) for d in (0.25, 0.5)],   # CNN tuning grid
+    "grid": [{"filters": f, "dropout": d, "lr": lr}                   # CNN tuning grid: 2 x 2 x 2 = 8 settings
+             for f in (16, 32) for d in (0.25, 0.5) for lr in (1e-3, 5e-4)],
     "grid_epochs": 2,                       # short runs to rank the grid
     "max_epochs": 10,                       # final CNN: early stopping on validation loss
     "eps_list": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3],   # L-infinity budgets in pixel units ([0, 1] scale)
@@ -219,7 +232,7 @@ def build_mlp():
         tf.keras.Input((28, 28, 1)), tf.keras.layers.Flatten(),
         tf.keras.layers.Dense(128, activation="relu"), tf.keras.layers.Dense(10)], name="mlp"))
 
-def build_cnn(filters=32, dropout=0.25, name="cnn"):
+def build_cnn(filters=32, dropout=0.25, name="cnn", lr=1e-3):
     """Two 3x3 conv layers -> max-pool -> dense 128 -> 10 logits, dropout after pooling and after the dense layer."""
     return compile_model(tf.keras.Sequential([
         tf.keras.Input((28, 28, 1)),
@@ -227,7 +240,7 @@ def build_cnn(filters=32, dropout=0.25, name="cnn"):
         tf.keras.layers.Conv2D(2 * filters, 3, activation="relu"),
         tf.keras.layers.MaxPooling2D(), tf.keras.layers.Dropout(dropout), tf.keras.layers.Flatten(),
         tf.keras.layers.Dense(128, activation="relu"), tf.keras.layers.Dropout(dropout),
-        tf.keras.layers.Dense(10)], name=name))
+        tf.keras.layers.Dense(10)], name=name), lr=lr)
 
 def predict(model, x):
     return np.argmax(model.predict(x, batch_size=1000, verbose=0), axis=1)
@@ -246,30 +259,32 @@ md(r"""
 ### 2.2 Tuning a convolutional network
 
 A CNN suits images better because its filters share weights across positions. Two hyperparameters are tuned on the
-validation set with a small grid: the number of filters (16 or 32 in the first layer, twice that in the second) and the
-dropout rate (0.25 or 0.5). Each setting trains for 2 epochs, which is enough to rank them. Then the winner is trained
-to convergence with early stopping. The test set is not touched during tuning.
+validation set with a grid of eight settings: the number of filters (16 or 32 in the first layer, twice that in the
+second), the dropout rate (0.25 or 0.5) and the Adam learning rate (0.001 or 0.0005). Each setting trains for 2 epochs,
+which is enough to rank them. Then the winner is trained to convergence with early stopping on validation loss. The test
+set is not touched during tuning.
 """)
 
 code(r'''
 rows = []
 for g in CFG["grid"]:
     tf.keras.utils.set_random_seed(SEED)
-    m = build_cnn(g["filters"], g["dropout"])
+    m = build_cnn(g["filters"], g["dropout"], lr=g["lr"])
     h = m.fit(x_train, y_train, batch_size=CFG["batch"], epochs=CFG["grid_epochs"],
               validation_data=(x_val, y_val), verbose=0)
     rows.append({**g, "params": m.count_params(), "val_acc": h.history["val_accuracy"][-1],
                  "val_loss": h.history["val_loss"][-1]})
 GRID = pd.DataFrame(rows).sort_values("val_acc", ascending=False).reset_index(drop=True)
 print(GRID.round(4).to_string(index=False))
-BEST = {"filters": int(GRID.filters[0]), "dropout": float(GRID.dropout[0])}
-DEFAULT_VAL = float(GRID[(GRID.filters == 16) & (GRID.dropout == 0.25)].val_acc.iloc[0])
-print("chosen:", BEST)
+BEST = {"filters": int(GRID.filters[0]), "dropout": float(GRID.dropout[0]), "lr": float(GRID.lr[0])}
+GRID_SPREAD = float(GRID.val_acc.max() - GRID.val_acc.min())
+print("chosen:", BEST, f"| spread between best and worst setting: {100 * GRID_SPREAD:.2f} points "
+      f"({GRID_SPREAD * len(y_val):.0f} of {len(y_val):,} validation images)")
 ''')
 
 code(r'''
 tf.keras.utils.set_random_seed(SEED)
-baseline = build_cnn(BEST["filters"], BEST["dropout"], name="baseline_cnn")
+baseline = build_cnn(BEST["filters"], BEST["dropout"], name="baseline_cnn", lr=BEST["lr"])
 t = time.time()
 hist = baseline.fit(x_train, y_train, batch_size=CFG["batch"], epochs=CFG["max_epochs"],
                     validation_data=(x_val, y_val), verbose=0,
@@ -284,10 +299,13 @@ print(f"validation accuracy: MLP {MLP_VAL:.4f} -> tuned CNN {BASE_VAL:.4f} "
 
 md(r"""
 **What improved and why.** The CNN's convolutions see local strokes wherever they appear in the image, while the MLP has
-to learn every position separately. The printout above shows how many validation errors that removes. The grid shows
-whether more filters or more dropout helped at this training length. Early stopping keeps the epoch with the lowest
-validation loss, so the final model is not over-fitted. This tuned CNN is the **baseline** that is attacked and then
-defended below.
+to learn every position separately.""" + (f""" In this run the tuned CNN reached {P(R['tuning']['val_acc'], 2)} validation
+accuracy against the MLP's {P(R['tuning']['mlp_val_acc'], 2)}, removing {1 - (1 - R['tuning']['val_acc']) / (1 - R['tuning']['mlp_val_acc']):.0%}
+of its validation errors. That architecture change is the real improvement. Inside the grid, the best and worst settings
+differed by only {100 * R['tuning']['grid_spread']:.2f} points ({R['tuning']['grid_spread'] * 6000:.0f} of 6,000 images), so
+the choice of {R['tuning']['chosen']} is a reasonable pick rather than a decisive one: on MNIST this CNN is not sensitive
+to these settings.""" if R else "") + """ Early stopping keeps the epoch with the lowest validation loss, so the final model
+is not over-fitted. This tuned CNN is the **baseline** that is attacked and then defended below.
 """)
 
 md(r"""
@@ -392,6 +410,12 @@ print(f"PGD-{CFG['pgd_steps']} ε = {EPS} on all 10,000 test images: baseline ac
       f"({time.time() - t:.0f}s)")
 ''')
 
+md(r"""
+The sweep shows accuracy falling steadily as ε grows. PGD at the headline budget is the stronger test: it spends 40
+small steps where FGSM spends one. The next figure shows what the attack looks like: for one digit of each class, the
+clean image, the perturbation and the adversarial image the baseline gets wrong.
+""")
+
 code(r'''
 idx = [int(np.argmax((y_test == d) & (pred_clean == y_test) & (pred_fgsm_base != y_test))) for d in range(10)]
 fig, axes = plt.subplots(3, 10, figsize=(11, 3.9))
@@ -433,7 +457,9 @@ and seed as the baseline, so the defense is the only difference:
   the ball. It costs about three extra gradients per batch.
 
 In both, the adversarial images are crafted **on the fly** against the model's *current* weights, and the model trains
-on each clean batch together with its adversarial copy (50% / 50%), which keeps clean accuracy high. The training
+on each clean batch together with its adversarial copy (50% / 50%), which keeps clean accuracy high. (Wong et al. and
+Madry et al. train on adversarial images only, and Madry et al. use 40 PGD steps for MNIST; the 50/50 mix and 3 steps
+are this notebook's cheaper variants.) The training
 budget is ε = 0.3, the standard MNIST budget (Madry et al., 2018), so all test budgets up to 0.3 are covered.
 
 Validation accuracy under PGD is logged every epoch. It is the alarm for **catastrophic overfitting** (Wong et al.,
@@ -448,7 +474,7 @@ def adversarial_training(name, steps, alpha):
     """Train a fresh tuned CNN on 50% clean + 50% adversarial batches; the attack runs against the current weights."""
     tf.keras.utils.set_random_seed(SEED)
     model = build_cnn(BEST["filters"], BEST["dropout"], name=name)
-    opt = tf.keras.optimizers.Adam(1e-3)
+    opt = tf.keras.optimizers.Adam(BEST["lr"])
 
     @tf.function
     def train_step(x, y):
@@ -492,7 +518,7 @@ FAST = {"clean": accuracy(fast_at, x_test, y_test)}
 for e in (EPS, 0.3):
     FAST[f"fgsm_{e}"] = accuracy(fast_at, attack(fgsm, fast_at, x_test, y_test, e), y_test)
     FAST[f"pgd_{e}"] = accuracy(fast_at, attack(pgd, fast_at, x_test[:n_pgd], y_test[:n_pgd], e), y_test[:n_pgd])
-print(pd.Series(FAST, name="fast FGSM-trained model (PGD on the first 2,000 test images)").round(4).to_string())
+print(pd.Series(FAST, name="fast FGSM-trained model (FGSM on 10,000, PGD on the first 2,000 test images)").round(4).to_string())
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.6), sharey=True)
 for ax, (nm, g) in zip(axes, AT_LOG.groupby("model", sort=False)):
@@ -506,13 +532,23 @@ fig.suptitle("Robustness during adversarial training", fontsize=11)
 fig.tight_layout(); fig.savefig(FIG / "fig_training.png", dpi=150, bbox_inches="tight"); plt.show()
 ''', tag="fig_training")
 
+md(r"""
+**Reading the curves.** For each training method the figure tracks clean, FGSM and PGD accuracy on 1,000 validation
+images after every epoch. The question is whether FGSM and PGD accuracy rise *together*. If FGSM accuracy climbs while
+PGD accuracy stays near zero, the model has learned to defeat the one-step attack, not to classify the neighbourhood of
+each digit correctly. That is the signature of catastrophic overfitting (Wong et al., 2020).
+""")
+
 code(r'''
-collapsed = FAST["pgd_0.3"] < 0.5 * FAST["fgsm_0.3"]
+# "robust to FGSM only": FGSM accuracy at the training budget is at least 50 points above PGD accuracy
+collapsed = FAST["fgsm_0.3"] - FAST["pgd_0.3"] > 0.5
 print("Reading the training curves")
-print(f"- Fast FGSM training: FGSM ε = 0.3 accuracy {FAST['fgsm_0.3']:.1%}, PGD ε = 0.3 accuracy {FAST['pgd_0.3']:.1%}. "
-      + ("The model beats the one-step attack it trained on while iterative attacks still break it: "
-         "catastrophic overfitting, so FGSM accuracy alone would have overstated its robustness."
-         if collapsed else "No sign of catastrophic overfitting in this run."))
+print(f"- Fast FGSM training: at ε = 0.3, FGSM accuracy {FAST['fgsm_0.3']:.1%} but PGD accuracy {FAST['pgd_0.3']:.1%}"
+      f" (at ε = {EPS}: {FAST[f'fgsm_{EPS}']:.1%} vs {FAST[f'pgd_{EPS}']:.1%}). "
+      + ("It was robust to FGSM only, the signature of catastrophic overfitting: validation PGD accuracy at ε = 0.3 "
+         f"never rose above {max(r['val_PGD_0.3'] for r in LOG_FAST):.1%} in any epoch, so FGSM accuracy alone "
+         "would have overstated its robustness."
+         if collapsed else "Its FGSM and PGD accuracy stayed close: no sign of catastrophic overfitting in this run."))
 print(f"- PGD-3 training: validation PGD ε = 0.3 accuracy reached {LOG_PGD[-1]['val_PGD_0.3']:.1%} after "
       f"{CFG['at_epochs']} epochs; it is used as the defended model from here on.")
 ''')
@@ -556,27 +592,44 @@ def masked_accuracy(x):
     return float(np.mean(np.argmax(np.concatenate([masked_probs(x[i:i + 1000]).numpy()
                                                    for i in range(0, len(x), 1000)]), 1) == y_test))
 
+@tf.function
+def naive_grad(x, y):
+    with tf.GradientTape() as tape:
+        tape.watch(x)
+        loss = -tf.math.log(tf.clip_by_value(tf.gather(masked_probs(x), y, batch_dims=1), 1e-7, 1.0))
+    return tape.gradient(loss, x)
+
+ZERO_GRAD = float(np.mean(np.concatenate([
+    np.all(naive_grad(tf.constant(x_test[i:i + 1000]), tf.constant(y_test[i:i + 1000])).numpy() == 0, axis=(1, 2, 3))
+    for i in range(0, len(x_test), 1000)])))
 x_naive = attack(naive_fgsm_masked, None, x_test, y_test, EPS)
-ZERO_GRAD = float(np.mean(np.all(x_naive == x_test, axis=(1, 2, 3))))
+UNCHANGED = float(np.mean(np.all(x_naive == x_test, axis=(1, 2, 3))))
 x_transfer = attack(fgsm, mlp, x_test, y_test, EPS)
 MASK = {"clean": masked_accuracy(x_test),
         "fgsm_naive": masked_accuracy(x_naive),
         "fgsm_logits": masked_accuracy(attack(fgsm, baseline, x_test, y_test, EPS)),
         "transfer_from_mlp": masked_accuracy(x_transfer)}
-print(f"share of test images whose input gradient was exactly zero (image unchanged): {ZERO_GRAD:.1%}")
+print(f"test images whose input gradient is exactly zero: {ZERO_GRAD:.1%}; left unchanged by naive FGSM: {UNCHANGED:.1%}")
 print(pd.Series(MASK, name=f"masked model accuracy, ε = {EPS}").round(4).to_string())
 ''')
 
 md(r"""
 **What this shows.** Naive FGSM leaves almost every image untouched, because the gradient is exactly zero, so the
-masked model *looks* robust. Its real accuracy under the same budget is shown by the logit attack, and the transfer
-attack lowers it without any gradient access at all. This is the pattern Athalye et al. (2018) found in 7 of 9
+masked model *looks* robust. Its real accuracy under the same budget is shown by the logit attack. That number equals
+the baseline's FGSM accuracy **by construction**: the masked model is the baseline plus a monotone output layer, so it
+makes the same predictions on the same images. The transfer attack lowers accuracy without any gradient access to the
+target at all. This is the pattern Athalye et al. (2018) found in 7 of 9
 defenses published at ICLR 2018: hiding gradients defeats one attack implementation, not the attacker. The sanity
 checks in Section 7 (PGD weaker than FGSM? accuracy near 0 at a huge ε?) are how this failure is caught.
 """)
 
 md(r"""
 ## 7. Pre-defense vs post-defense evaluation
+
+From here on, "adv-trained" means the **PGD-trained** model from Section 5. The first cell computes every headline
+number: FGSM on all 10,000 test images at each ε, PGD-40 on all images at ε = 0.2 and on the first 2,000 at ε = 0.1,
+0.2 and 0.3, and the sanity check (PGD at ε = 0.5 should drive accuracy close to zero; if it did not, the model would be
+masking gradients rather than being robust). Each model is always attacked through its own gradients.
 """)
 
 code(r'''
@@ -617,15 +670,25 @@ print("\nHeadline comparison, 10,000 test images:")
 print(HEAD.round(4).to_string())
 ''')
 
+md(r"""
+**Per-class precision, recall and F1 under attack.** Accuracy can hide a defense that protects most classes and abandons
+one. The report below and the per-class F1 comparison show whether every digit is protected.
+""")
+
 code(r'''
 print(f"Adversarially trained model under FGSM ε = {EPS}:")
 print(classification_report(y_test, pred_fgsm_rob, digits=4))
 per_class = pd.DataFrame({
-    "baseline F1 (FGSM)": precision_recall_fscore_support(y_test, pred_fgsm_base, zero_division=0)[2],
-    "adv-trained F1 (FGSM)": precision_recall_fscore_support(y_test, pred_fgsm_rob, zero_division=0)[2]})
+    "baseline F1 (FGSM)": precision_recall_fscore_support(y_test, pred_fgsm_base, average=None, zero_division=0)[2],
+    "adv-trained F1 (FGSM)": precision_recall_fscore_support(y_test, pred_fgsm_rob, average=None, zero_division=0)[2]})
 per_class.index.name = "digit"
 print(per_class.round(3).T.to_string())
 ''')
+
+md(r"""
+**Accuracy under attack.** Left: accuracy against ε for both models, under FGSM (solid) and PGD-40 (dashed), plus the
+fast FGSM-trained model under PGD (dotted). Right: the gradient-masked model under the three attacks from Section 6.
+""")
 
 code(r'''
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
@@ -647,6 +710,12 @@ ax.set_ylim(0, 1.1); ax.set_ylabel("test accuracy"); ax.set_title(f"Gradient-mas
 fig.tight_layout(); fig.savefig(FIG / "fig_robustness.png", dpi=150, bbox_inches="tight"); plt.show()
 ''', tag="fig_robustness")
 
+md(r"""
+**Confusion matrices.** Rows are true digits, columns are predictions; off-diagonal cells are errors. Under attack the
+baseline's errors pile into a few columns (the attack pushes many digits toward the same wrong classes), while the
+defended model's matrix stays close to diagonal.
+""")
+
 code(r'''
 fig, axes = plt.subplots(1, 3, figsize=(13, 4.2))
 for ax, (title, pred) in zip(axes, [("Baseline, clean", pred_clean), (f"Baseline, FGSM ε = {EPS}", pred_fgsm_base),
@@ -663,6 +732,11 @@ for ax, (title, pred) in zip(axes, [("Baseline, clean", pred_clean), (f"Baseline
 fig.suptitle("Confusion matrices (log colour scale; counts printed)", fontsize=11)
 fig.tight_layout(); fig.savefig(FIG / "fig_confusion.png", dpi=150, bbox_inches="tight"); plt.show()
 ''', tag="fig_confusion")
+
+md(r"""
+**Error examples after the defense.** Images the defended model classifies correctly when clean but gets wrong under
+FGSM. Many are thin, broken or unusually written digits, where a small change is enough to cross a class boundary.
+""")
 
 code(r'''
 still = np.where((pred_fgsm_rob != y_test) & (pred_clean_rob == y_test))[0]
@@ -692,8 +766,8 @@ print(f"- PGD-{CFG['pgd_steps']} ε = {EPS}: {b_pgd:.1%} -> {r_pgd:.1%}. "
 e3 = PGD_EPS.index(0.3)
 print(f"- At the training budget ε = 0.3: FGSM accuracy {ROB_FGSM_CURVE[CFG['eps_list'].index(0.3)]:.1%}, PGD "
       f"accuracy {PGD_CURVE['adv_trained'][e3]:.1%} (the fast FGSM-trained model: {FAST['pgd_0.3']:.1%}).")
-print(f"- Gradient masking: naive FGSM leaves the masked model at {MASK['fgsm_naive']:.1%}, "
-      f"an adaptive attack drops it to {MASK['fgsm_logits']:.1%}, the same as the undefended baseline.")
+print(f"- Gradient masking: naive FGSM leaves the masked model at {MASK['fgsm_naive']:.1%}; FGSM on its logits drops "
+      f"it to {MASK['fgsm_logits']:.1%}, the undefended baseline's accuracy (identical by construction).")
 ''')
 
 md(r"""
@@ -703,7 +777,10 @@ md(r"""
 two error types have different costs. An evasion attack is designed to create **false negatives**: malware scored
 benign, a fraudulent payment approved, a tumour missed. A defense that also raises **false positives** sends analysts
 chasing false alarms and blocks legitimate users, and alert fatigue then hides the real attacks. Here adversarial
-training changed clean accuracy only slightly (Section 7). In other domains the clean-accuracy cost of robustness can
+training changed clean accuracy only slightly (Section 7).""" + (f""" In this run clean accuracy went from
+{P(R['clean']['baseline'], 2)} to {P(R['clean']['adv_trained'], 2)}, while under FGSM the baseline's recall for the digit
+{min(range(10), key=lambda d: R['recall_fgsm_baseline'][d])} fell to {min(R['recall_fgsm_baseline']):.1%}: almost every one of
+those digits became a false negative.""" if R and "recall_fgsm_baseline" in R else "") + r""" In other domains the clean-accuracy cost of robustness can
 be larger (Tsipras et al., 2019), so the operating threshold should be re-tuned after adding a defense, and both error
 rates reported, not just accuracy.
 
@@ -737,9 +814,9 @@ SUMMARY = {
             "sweep_eps": PGD_EPS, "sweep_n": n_pgd, "sweep": PGD_CURVE, "sanity_eps05_adv_trained": SANITY},
     "masking": {"eps": EPS, "T": T, "clean": MASK["clean"], "fgsm_naive": MASK["fgsm_naive"],
                 "fgsm_logits": MASK["fgsm_logits"], "transfer_from_mlp": MASK["transfer_from_mlp"],
-                "zero_grad_share": ZERO_GRAD},
-    "tuning": {"chosen": f"{BEST['filters']}/{2 * BEST['filters']} filters, dropout {BEST['dropout']}",
-               "grid": GRID.round(4).to_dict("records"), "val_acc": BASE_VAL, "default_val_acc": DEFAULT_VAL,
+                "zero_grad_share": ZERO_GRAD, "unchanged_share": UNCHANGED},
+    "tuning": {"chosen": f"{BEST['filters']}/{2 * BEST['filters']} filters, dropout {BEST['dropout']}, learning rate {BEST['lr']:g}",
+               "grid": GRID.round(4).to_dict("records"), "val_acc": BASE_VAL, "grid_spread": GRID_SPREAD,
                "mlp_val_acc": MLP_VAL, "epochs_trained": len(hist.history["loss"])},
     "at_log": AT_LOG.round(4).to_dict("records"),
     "fast_fgsm_at": {**FAST, "catastrophic_overfitting": bool(collapsed)},
@@ -748,7 +825,12 @@ SUMMARY = {
                "fgsm_baseline": int((pred_fgsm_base != y_test).sum()),
                "fgsm_adv_trained": int((pred_fgsm_rob != y_test).sum()),
                "top_flips_baseline": flips.to_dict()},
-    "per_class_f1_fgsm": per_class.round(4).to_dict("list"),
+    "per_class_f1_fgsm": per_class.to_dict("list"),
+    "macro_pr_fgsm": {"baseline": [BASE_FGSM["macro_precision"], BASE_FGSM["macro_recall"]],
+                      "adv_trained": [ROB_FGSM["macro_precision"], ROB_FGSM["macro_recall"]]},
+    "macro_pr_clean": {"baseline": [BASE_CLEAN["macro_precision"], BASE_CLEAN["macro_recall"]],
+                       "adv_trained": [ROB_CLEAN["macro_precision"], ROB_CLEAN["macro_recall"]]},
+    "recall_fgsm_baseline": precision_recall_fscore_support(y_test, pred_fgsm_base, average=None, zero_division=0)[1].tolist(),
     "versions": {"python": platform.python_version(), "tensorflow": tf.__version__, "numpy": np.__version__,
                  "scikit_learn": sklearn.__version__, "pandas": pd.__version__},
     "runtime_min": round((time.time() - T_START) / 60, 1),
@@ -756,6 +838,42 @@ SUMMARY = {
 Path("summary.json").write_text(json.dumps(SUMMARY, indent=1, default=float))
 print(json.dumps(SUMMARY, indent=1, default=float))
 ''', tag="summary")
+
+md(r"""
+## References
+
+Athalye, A., Carlini, N., & Wagner, D. (2018). Obfuscated gradients give a false sense of security: Circumventing
+defenses to adversarial examples. In *Proceedings of the 35th International Conference on Machine Learning* (Vol. 80,
+pp. 274–283). PMLR. https://proceedings.mlr.press/v80/athalye18a.html
+
+Goodfellow, I. J., Shlens, J., & Szegedy, C. (2015). Explaining and harnessing adversarial examples. *3rd International
+Conference on Learning Representations (ICLR 2015)*. https://arxiv.org/abs/1412.6572
+
+LeCun, Y., Bottou, L., Bengio, Y., & Haffner, P. (1998). Gradient-based learning applied to document recognition.
+*Proceedings of the IEEE, 86*(11), 2278–2324. https://doi.org/10.1109/5.726791
+
+Madry, A., Makelov, A., Schmidt, L., Tsipras, D., & Vladu, A. (2018). Towards deep learning models resistant to
+adversarial attacks. *6th International Conference on Learning Representations (ICLR 2018)*.
+https://arxiv.org/abs/1706.06083
+
+Papernot, N., McDaniel, P., Goodfellow, I., Jha, S., Celik, Z. B., & Swami, A. (2017). Practical black-box attacks
+against machine learning. In *Proceedings of the 2017 ACM on Asia Conference on Computer and Communications Security*
+(pp. 506–519). ACM. https://doi.org/10.1145/3052973.3053009
+
+Papernot, N., McDaniel, P., Wu, X., Jha, S., & Swami, A. (2016). Distillation as a defense to adversarial perturbations
+against deep neural networks. In *2016 IEEE Symposium on Security and Privacy* (pp. 582–597). IEEE.
+https://doi.org/10.1109/SP.2016.41
+
+Song, L., Shokri, R., & Mittal, P. (2019). Privacy risks of securing machine learning models against adversarial
+examples. In *Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security* (pp. 241–257).
+ACM. https://doi.org/10.1145/3319535.3354211
+
+Tsipras, D., Santurkar, S., Engstrom, L., Turner, A., & Madry, A. (2019). Robustness may be at odds with accuracy. *7th
+International Conference on Learning Representations (ICLR 2019)*. https://arxiv.org/abs/1805.12152
+
+Wong, E., Rice, L., & Kolter, J. Z. (2020). Fast is better than free: Revisiting adversarial training. *8th
+International Conference on Learning Representations (ICLR 2020)*. https://arxiv.org/abs/2001.03994
+""")
 
 nb = nbf.v4.new_notebook()
 nb.cells = cells
