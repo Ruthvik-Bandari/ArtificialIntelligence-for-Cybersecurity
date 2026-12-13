@@ -8,7 +8,7 @@ Hands-on labs, decks and two capstones from **AAI6680: AI for Cybersecurity** at
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white)
 ![Google Colab](https://img.shields.io/badge/Runs%20on-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
 
-**Follow-on project:** [ai-security-pipeline](https://github.com/Ruthvik-Bandari/ai-security-pipeline) joins these techniques into one installable package, CLI and dashboard: intrusion detection, adversarial robustness, federated learning with differential privacy, log forensics with chain of custody, and governance, all on one use case.
+**Follow-on project:** [Pentalens](https://github.com/Ruthvik-Bandari/pentalens) joins these techniques into one installable package, CLI and dashboard: intrusion detection, adversarial robustness, federated learning with differential privacy, log forensics with chain of custody, and governance, all on one use case.
 
 ## Modules
 
